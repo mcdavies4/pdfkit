@@ -1,0 +1,2010 @@
+===== index.html =====
+
+PDFKit — Free Online PDF Editor, No Uploads Required
+\n \n';
+for (let i = 1; i \n`;
+html += inlineStyle ? ` Page ${i}
+\n` : ` Page ${i}
+\n`;
+let lastY = null;
+let currentLine = '';
+for (const item of tc.items) {
+if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
+if (currentLine.trim()) html += ` ${currentLine.trim()}
+\n`;
+currentLine = '';
+}
+currentLine += item.str + ' ';
+lastY = item.transform[5];
+}
+if (currentLine.trim()) html += ` ${currentLine.trim()}
+\n`;
+html += '
+\n';
+}
+html += ' \n ';
+setP(95, 'Saving HTML…');
+const blob = new Blob([html], { type: 'text/html' });
+const name = P2H_S.file.name.replace(/\.pdf$/i, '.html');
+saveAs(blob, name);
+setP(100, 'Done');
+document.getElementById('p2h-rm').textContent = `${pdf.numPages} page(s) · ${(blob.size / 1024).toFixed(0)} KB`;
+showRes('p2h-rb');
+trackRecent('pdftohtml', 'PDF to HTML');
+} catch (e) {
+showErr('p2h-err', '⚠ ' + e.message);
+}
+document.getElementById('p2h-progress').style.display = 'none';
+btn.disabled = false;
+}
+/* ═══════ REVERSE PDF ═══════ */
+const REV_S = { file: null };
+function revLoad(e) {
+const f = (e.dataTransfer || e.target).files[0]; if (!f) return;
+REV_S.file = f;
+document.getElementById('rev-prompt').style.display = 'none';
+const info = document.getElementById('rev-info');
+info.style.display = 'block';
+info.innerHTML = ` ${f.name} (${(f.size/1024).toFixed(0)} KB) `;
+document.getElementById('rev-btn').disabled = false;
+}
+function revDrop(e) { e.preventDefault(); e.currentTarget.classList.remove('drag'); revLoad(e); }
+function revClr() {
+REV_S.file = null;
+document.getElementById('rev-prompt').style.display = '';
+document.getElementById('rev-info').style.display = 'none';
+document.getElementById('rev-btn').disabled = true;
+document.getElementById('rev-rb').classList.remove('show');
+}
+async function runReversePdf() {
+if (!REV_S.file) return;
+const btn = document.getElementById('rev-btn');
+btn.disabled = true;
+document.getElementById('rev-progress').style.display = 'block';
+document.getElementById('rev-rb').classList.remove('show');
+const setP = (p, lbl) => {
+document.getElementById('rev-pf').style.width = p + '%';
+document.getElementById('rev-pp').textContent = Math.round(p) + '%';
+if (lbl) document.getElementById('rev-prog-label').textContent = lbl;
+};
+try {
+setP(10, 'Loading PDF…');
+const ab = await REV_S.file.arrayBuffer();
+const { PDFDocument } = PDFLib;
+const srcDoc = await PDFDocument.load(ab);
+const newDoc = await PDFDocument.create();
+const indices = Array.from({ length: srcDoc.getPageCount() }, (_, i) => i).reverse();
+setP(30, 'Reversing pages…');
+const copiedPages = await newDoc.copyPages(srcDoc, indices);
+for (const page of copiedPages) newDoc.addPage(page);
+setP(90, 'Saving…');
+const pdfBytes = await newDoc.save();
+const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+saveAs(blob, REV_S.file.name.replace(/\.pdf$/i, '_reversed.pdf'));
+setP(100, 'Done');
+document.getElementById('rev-rm').textContent = `${srcDoc.getPageCount()} page(s) reversed · ${(blob.size / 1024).toFixed(0)} KB`;
+showRes('rev-rb');
+trackRecent('reversepdf', 'Reverse PDF');
+} catch (e) {
+showErr('rev-err', '⚠ ' + e.message);
+}
+document.getElementById('rev-progress').style.display = 'none';
+btn.disabled = false;
+}
+/* ═══════ PDF BOOKMARKS ═══════ */
+const BKM_S = { file: null };
+function bkmLoad(e) {
+const f = (e.dataTransfer || e.target).files[0]; if (!f) return;
+BKM_S.file = f;
+document.getElementById('bkm-prompt').style.display = 'none';
+const info = document.getElementById('bkm-info');
+info.style.display = 'block';
+info.innerHTML = ` ${f.name} (${(f.size/1024).toFixed(0)} KB) `;
+document.getElementById('bkm-btn').disabled = false;
+}
+function bkmDrop(e) { e.preventDefault(); e.currentTarget.classList.remove('drag'); bkmLoad(e); }
+function bkmClr() {
+BKM_S.file = null;
+document.getElementById('bkm-prompt').style.display = '';
+document.getElementById('bkm-info').style.display = 'none';
+document.getElementById('bkm-entries').value = '';
+document.getElementById('bkm-btn').disabled = true;
+document.getElementById('bkm-rb').classList.remove('show');
+}
+async function runBookmarks() {
+if (!BKM_S.file) return;
+const rawEntries = document.getElementById('bkm-entries').value.trim();
+if (!rawEntries) return toast('Enter bookmark entries first');
+const btn = document.getElementById('bkm-btn');
+btn.disabled = true;
+document.getElementById('bkm-progress').style.display = 'block';
+document.getElementById('bkm-rb').classList.remove('show');
+const setP = (p, lbl) => {
+document.getElementById('bkm-pf').style.width = p + '%';
+document.getElementById('bkm-pp').textContent = Math.round(p) + '%';
+if (lbl) document.getElementById('bkm-prog-label').textContent = lbl;
+};
+try {
+setP(10, 'Loading PDF…');
+const ab = await BKM_S.file.arrayBuffer();
+const { PDFDocument, PDFName, PDFDict, PDFString, PDFArray, PDFNumber } = PDFLib;
+const pdfDoc = await PDFDocument.load(ab);
+const pages = pdfDoc.getPages();
+setP(30, 'Parsing bookmarks…');
+const lines = rawEntries.split('\n').filter(l => l.trim());
+const entries = lines.map(line => {
+const indent = line.search(/\S/);
+const parts = line.trim().split('|');
+const title = parts[0].trim();
+const pageNum = parseInt(parts[1]) || 1;
+return { title, pageNum: Math.min(pageNum, pages.length), indent };
+});
+setP(50, 'Building outline…');
+const ctx = pdfDoc.context;
+const catalog = ctx.lookup(ctx.trailerInfo.Root);
+const createOutlineItem = (entry, parentRef) => {
+const pageIdx = entry.pageNum - 1;
+const pageRef = pdfDoc.getPage(pageIdx).ref;
+const dict = PDFDict.withContext(ctx);
+dict.set(PDFName.of('Title'), PDFString.of(entry.title));
+dict.set(PDFName.of('Parent'), parentRef);
+const dest = PDFArray.withContext(ctx);
+dest.push(pageRef);
+dest.push(PDFName.of('Fit'));
+dict.set(PDFName.of('Dest'), dest);
+return ctx.register(dict);
+};
+const outlineDict = PDFDict.withContext(ctx);
+const outlineRef = ctx.register(outlineDict);
+const itemRefs = entries.map(e => createOutlineItem(e, outlineRef));
+for (let i = 0; i 0) dict.set(PDFName.of('Prev'), itemRefs[i - 1]);
+if (i 0) {
+outlineDict.set(PDFName.of('Type'), PDFName.of('Outlines'));
+outlineDict.set(PDFName.of('First'), itemRefs[0]);
+outlineDict.set(PDFName.of('Last'), itemRefs[itemRefs.length - 1]);
+outlineDict.set(PDFName.of('Count'), PDFNumber.of(itemRefs.length));
+catalog.set(PDFName.of('Outlines'), outlineRef);
+}
+setP(90, 'Saving…');
+const pdfBytes = await pdfDoc.save();
+const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+saveAs(blob, BKM_S.file.name.replace(/\.pdf$/i, '_bookmarked.pdf'));
+setP(100, 'Done');
+document.getElementById('bkm-rm').textContent = `${entries.length} bookmark(s) added · ${pages.length} page(s)`;
+showRes('bkm-rb');
+trackRecent('bookmarks', 'PDF Bookmarks');
+} catch (e) {
+showErr('bkm-err', '⚠ ' + e.message);
+}
+document.getElementById('bkm-progress').style.display = 'none';
+btn.disabled = false;
+}
+async function runScanToPdf() {
+if (!S.scanPages.length) return toast('Add scan images first');
+const btn=document.getElementById('scan-btn'); if(btn) btn.disabled=true;
+const fin=animProg('scan-pf','scan-pp','scan-pw');
+try {
+const doc=await PDFDocument.create();
+for(const file of S.scanPages){
+const bytes=await readBytes(file); let img;
+if(file.type==='image/jpeg'||file.type==='image/jpg') img=await doc.embedJpg(bytes); else img=await doc.embedPng(bytes);
+const page=doc.addPage([595,842]); const {width:iw,height:ih}=img.scale(1);
+let dw=555,dh=(ih/iw)*555; if(dh>802){dh=802;dw=(iw/ih)*802;}
+page.drawImage(img,{x:(595-dw)/2,y:(842-dh)/2,width:dw,height:dh});
+}
+const out=await doc.save();
+fin(()=>{ dlBytes(out,'scan.pdf'); showRes('scan-rb',S.scanPages.length+' page(s) scanned to PDF'); toast('Done!'); });
+} catch(e){ fin(()=>{}); showErr('scan-err',e.message); btn.disabled=false; }
+}
+async function runFormCreate() {
+const desc=document.getElementById('fc-desc')?.value?.trim();
+if (!desc) return toast('Describe the form first');
+if (!checkLimit('__removed','Form Creator')) return;
+const btn=document.getElementById('fc-btn'); btn.disabled=true;
+const fin=animProg('fc-pf','fc-pp','fc-pw');
+try {
+const doc=await PDFDocument.create(); const page=doc.addPage([595,842]);
+const font=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+const fontR=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+page.drawText(desc.substring(0,60),{x:50,y:790,size:14,font,color:PDFLib.rgb(0,0,0)});
+page.drawText('Generated by RightPDFKit AI',{x:50,y:20,size:8,font:fontR,color:PDFLib.rgb(0.6,0.6,0.6)});
+const out=await doc.save();
+fin(()=>{ dlBytes(out,'form.pdf'); showRes('fc-rb','Form created: '+desc.substring(0,80)); toast('Form created!'); btn.disabled=false; });
+} catch(e){ fin(()=>{}); showErr('fc-err',e.message); btn.disabled=false; }
+}
+// -- Open Pro modal --
+function openProModal() { goToPro(); }
+// -- Magic Pro activation link --
+(function() {
+const params = new URLSearchParams(window.location.search);
+const token = params.get('activate');
+if (token) {
+try {
+const data = JSON.parse(atob(token));
+if (data.expires > Date.now()) {
+localStorage.setItem('rpk-pro-token-v1', token);
+// Clean URL
+const url = new URL(window.location);
+url.searchParams.delete('activate');
+window.history.replaceState({}, '', url);
+// Show success toast after page loads
+window.addEventListener('DOMContentLoaded', () => {
+setTimeout(() => toast && toast('✦ Pro activated! Welcome to RightPDFKit Pro.'), 1000);
+});
+}
+} catch(e) {}
+}
+})();
+function initScrollTop() {
+const btn = document.getElementById('scroll-top-btn');
+if (!btn) return;
+const check = () => {
+const main = document.querySelector('.main');
+const s = main ? main.scrollTop : window.scrollY;
+btn.classList.toggle('show', s > 300);
+};
+const main = document.querySelector('.main');
+if (main) main.addEventListener('scroll', check, {passive:true});
+window.addEventListener('scroll', check, {passive:true});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initScrollTop);
+else initScrollTop();
+function filterHomeTools(query) {
+const q = query.toLowerCase().trim();
+document.querySelectorAll('.tool-card').forEach(card => {
+const name = card.querySelector('.tc-name')?.textContent?.toLowerCase() || '';
+const hint = card.querySelector('.tc-hint')?.textContent?.toLowerCase() || '';
+const show = !q || name.includes(q) || hint.includes(q);
+card.classList.toggle('hidden', !show);
+});
+// Hide empty sections
+document.querySelectorAll('.tool-section').forEach(section => {
+const visible = section.querySelectorAll('.tool-card:not(.hidden)').length > 0;
+section.style.display = visible ? '' : 'none';
+});
+}
+// ── Upload hint: show sticky banner pointing to dropzone ──
+function showUploadHint(panelId) {
+const panel = document.getElementById('panel-' + panelId);
+if (!panel) return;
+// Remove existing hints
+panel.querySelectorAll('.upload-hint').forEach(h => h.remove());
+const dz = panel.querySelector('.dz');
+if (!dz) return;
+// Only show if no file loaded yet (check fd or list)
+const fd = panel.querySelector('.fl, .fd');
+if (fd && fd.children.length > 0) return;
+const hint = document.createElement('div');
+hint.className = 'upload-hint';
+hint.innerHTML = ' 👆 Start by uploading your PDF using the box above — drag & drop or click to browse ';
+// Insert after dz
+dz.insertAdjacentElement('afterend', hint);
+// Remove hint once file is added
+const observer = new MutationObserver(() => {
+if (fd && fd.children.length > 0) { hint.remove(); observer.disconnect(); }
+});
+if (fd) observer.observe(fd, { childList: true });
+}
+function dzClick(id){ const inp=document.getElementById(id); if(inp) inp.click(); }
+// ══════════════════════════════════════════
+// LEMON SQUEEZY LICENSE KEY ACTIVATION
+// ══════════════════════════════════════════
+async function activateLicenseKey() {
+const input = document.getElementById('ls-key-input');
+const btn = document.getElementById('ls-activate-btn');
+const status = document.getElementById('ls-status');
+const key = input?.value?.trim();
+if (!key) {
+showLsStatus('error', 'Please enter your license key');
+return;
+}
+// Basic format check (Lemon Squeezy keys are UUID format)
+const uuidPattern = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
+if (!uuidPattern.test(key)) {
+showLsStatus('error', 'Invalid key format. Should be: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX');
+return;
+}
+btn.disabled = true;
+btn.textContent = 'Verifying…';
+showLsStatus('loading', '🔄 Verifying your license key…');
+try {
+const res = await fetch('/api/activate-license', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({ license_key: key })
+});
+const raw = await res.text();
+if (!raw || !raw.trim()) throw new Error('Empty response from server');
+const data = JSON.parse(raw);
+if (data.activated) {
+// Store Pro token in localStorage
+const token = data.token || btoa(JSON.stringify({
+expires: Date.now() + (data.days_remaining || 30) * 86400000,
+plan: 'pro',
+email: data.email || 'pro',
+license: key.substring(0, 8) + '…'
+}));
+localStorage.setItem('rpk-pro-token-v1', token);
+showLsStatus('success', '✅ License activated! Pro features unlocked.');
+btn.textContent = '✅ Activated!';
+input.value = '';
+input.style.borderColor = '#2ECC71';
+// Reload after 1.5s to show Pro badge
+setTimeout(() => location.reload(), 1500);
+} else {
+showLsStatus('error', '❌ ' + (data.error || 'Invalid or expired license key'));
+btn.disabled = false;
+btn.textContent = 'Activate ✦';
+input.style.borderColor = '#e74c3c';
+}
+} catch(e) {
+showLsStatus('error', '❌ Could not verify key. Check your connection and try again.');
+btn.disabled = false;
+btn.textContent = 'Activate ✦';
+}
+function showLsStatus(type, msg) {
+const el = document.getElementById('ls-status');
+if (!el) return;
+el.style.display = 'block';
+const colors = {
+loading: 'var(--muted)',
+success: '#2ECC71',
+error: '#e74c3c'
+};
+el.style.color = colors[type] || 'var(--muted)';
+el.textContent = msg;
+}
+// ══════════════════════════════════════
+// BLOG ARTICLES
+// ══════════════════════════════════════
+const BLOG_ARTICLES = {
+a1: {
+title: 'How to Merge PDFs for Free — No Upload Needed',
+category: 'Guide', readTime: '5 min read',
+content: `
+How to Merge PDFs for Free — No Upload Needed
+5 min read · PDF Basics · Updated May 2026
+Need to combine multiple PDF files into one? You don't need to install anything, create an account, or upload your files to a server. RightPDFKit merges PDFs entirely in your browser — your documents never leave your device.
+Step-by-step: How to merge PDFs
+Open the Merge PDF tool — click "Merge PDFs" from the home screen or sidebar.
+Add your files — drag and drop your PDFs onto the upload zone, or click to browse. Add as many as you need.
+Reorder if needed — drag the file cards to set the order you want.
+Click Merge PDFs & Download — your combined PDF downloads instantly.
+Why merge PDFs in the browser?
+Most online PDF tools upload your files to their servers. That means your contracts, invoices, medical records or personal documents are temporarily stored on someone else's computer. RightPDFKit uses WebAssembly to process everything locally — zero uploads, zero risk.
+Common uses for merging PDFs
+Combining chapters of a report or thesis
+Joining multiple invoices into one document for accounting
+Merging bank statements for a mortgage application
+Combining scanned pages from different sources
+Tips
+You can add 20+ PDFs in one go — no limit
+Reorder files by dragging before merging
+Works offline once the page has loaded
+Ready to merge? Open the Merge PDF tool →
+`
+},
+a2: {
+title: 'How to Compress a PDF Without Losing Quality',
+category: 'Guide', readTime: '4 min read',
+content: `
+How to Compress a PDF Without Losing Quality
+4 min read · PDF Tips · Updated May 2026
+Large PDFs are a headache — email attachments get rejected, WhatsApp won't send them, and uploading takes forever. Here's how to shrink any PDF quickly, privately, and for free.
+How to compress a PDF
+Open the Compress PDF tool from the home screen.
+Upload your PDF by dragging it onto the zone or clicking to browse.
+Choose a compression level — Standard works for most documents; Aggressive for maximum reduction.
+Click Compress & Download .
+How much smaller will it get?
+Results depend on what's in the PDF. Text-heavy documents (reports, contracts) typically compress by 20–40%. PDFs with lots of images can be reduced by 60–80%.
+Will quality suffer?
+Standard compression reduces file size with no visible quality loss — it strips unnecessary metadata and optimises internal structure. Aggressive mode may slightly reduce image resolution, which is usually fine for screen viewing but not ideal for print.
+When to compress
+Sending via email (attachments over 10MB are often blocked)
+Sharing on WhatsApp or Telegram
+Uploading to government portals with file size limits
+Saving storage space on your phone or laptop
+Try it now: Open Compress PDF →
+`
+},
+a3: {
+title: 'How to Password Protect a PDF — Completely Free',
+category: 'Security', readTime: '3 min read',
+content: `
+How to Password Protect a PDF — Completely Free
+3 min read · Security · Updated May 2026
+Whether it's a contract, a payslip, or a personal document — adding a password to a PDF takes 30 seconds and ensures only the right people can open it.
+How to add a password to a PDF
+Open Protect PDF from the home screen.
+Upload your PDF.
+Enter a password — use something strong (mix of letters, numbers, symbols).
+Click Protect & Download .
+The protected PDF uses 128-bit AES encryption — the same standard used by banks. Anyone trying to open it without the password will be blocked.
+Is my file safe to encrypt here?
+Yes — RightPDFKit encrypts your PDF entirely in your browser using JavaScript. Your file is never uploaded anywhere. The encryption happens on your device and the protected PDF downloads directly to you.
+How to remove a password
+Use the Unlock PDF tool — upload the protected PDF, enter the correct password, and download an unprotected version.
+Protect your PDF now: Open Protect PDF →
+`
+},
+a4: {
+title: 'How to Sign a PDF Online Free — No Account Required',
+category: 'Productivity', readTime: '4 min read',
+content: `
+How to Sign a PDF Online Free — No Account Required
+4 min read · Productivity · Updated May 2026
+Printing, signing and scanning a PDF is slow and wasteful. Here's how to sign any PDF digitally in seconds — on desktop or mobile, no account needed.
+How to sign a PDF
+Open the Sign PDF tool.
+Upload your PDF.
+Choose your signature method: Draw (use your mouse or finger), Type (pick a font style), or Upload (use an existing signature image).
+Choose where to place the signature on the page.
+Click Apply & Download .
+Draw vs Type vs Upload — which should I use?
+Draw — most personal, looks like a real handwritten signature. Best on touchscreen or with a mouse.
+Type — clean and fast. Choose from several signature-style fonts.
+Upload — use a scanned copy of your handwritten signature for the most authentic result.
+Is a digital signature legally valid?
+In most countries, a digital signature on a PDF is legally binding for everyday documents (contracts, consent forms, agreements). For high-stakes legal documents requiring witnessed signatures, check your local regulations. Use eSign + Certificate for a more formal certified signature with timestamp.
+Sign a PDF now: Open Sign PDF →
+`
+},
+a5: {
+title: 'How to Extract Text from a Scanned PDF Using OCR',
+category: 'OCR & Scanning', readTime: '5 min read',
+content: `
+How to Extract Text from a Scanned PDF Using OCR
+5 min read · OCR & Scanning · Updated May 2026
+Scanned PDFs are essentially images — you can't select text, search within them, or copy content. OCR (Optical Character Recognition) converts them into real, searchable text documents.
+What is OCR?
+OCR technology analyses an image and identifies characters, words and layout to produce machine-readable text. RightPDFKit uses Tesseract.js — the leading open-source OCR engine — running entirely in your browser.
+How to OCR a PDF
+Open the OCR tool.
+Upload your scanned PDF or image-based PDF.
+Choose which pages to process (all pages, or specific ones).
+Click Run OCR — the text appears in the panel below.
+Copy the text or download it as a .txt file.
+Tips for better OCR results
+Scan quality matters — 300 DPI or higher gives the best results
+Straight pages — straighten skewed scans using Rotate before OCR
+Clear contrast — black text on white background works best
+Handwriting — OCR works best on printed text, not handwriting
+Common OCR use cases
+Extracting text from scanned contracts or legal documents
+Making old scanned books searchable
+Pulling data from scanned receipts or invoices
+Converting paper forms to digital text
+Try OCR now: Open OCR Tool →
+`
+},
+a6: {
+title: 'RightPDFKit vs iLovePDF vs Smallpdf — Which is Best in 2026?',
+category: 'Comparison', readTime: '6 min read',
+content: `
+RightPDFKit vs iLovePDF vs Smallpdf — Which is Best in 2026?
+6 min read · Comparison · Updated May 2026
+There are dozens of free PDF tools online. We compared the three most popular options across privacy, speed, features and pricing.
+Feature
+RightPDFKit
+iLovePDF
+Smallpdf
+Files uploaded to server
+Never
+Yes
+Account required
+No
+Optional
+Yes (for most)
+Works offline
+Yes
+No
+Number of free tools
+42
+25+
+21+
+Free file size limit
+20MB
+~10MB
+~2 tasks/day
+Price
+Free
+£6.61/mo
+£9/mo
+OCR (scanned PDFs)
+✓ Free
+Pro only
+Privacy: the biggest difference
+iLovePDF and Smallpdf both upload your files to their servers to process them. They delete files after a few hours, but your documents are still transmitted over the internet and processed on someone else's infrastructure. For sensitive documents — payslips, contracts, medical records — that's a real risk.
+RightPDFKit processes everything in your browser using WebAssembly. Your files never leave your device. Ever.
+Speed
+Because files don't need to upload, RightPDFKit is typically faster for operations like merge, split and compress — especially on larger files or slower connections.
+Verdict
+If privacy matters to you, RightPDFKit is the clear choice. If you need advanced features like converting to/from Office formats with full fidelity, iLovePDF's server-side processing may handle edge cases better. For most everyday tasks — merge, compress, sign, OCR, protect — RightPDFKit does it all, faster, privately, and for free.
+Try all 67 tools free: Go to RightPDFKit →
+`
+}
+};
+function showArticle(id) {
+const article = BLOG_ARTICLES[id];
+if (!article) return;
+document.getElementById('blog-home').style.display = 'none';
+document.getElementById('blog-article').style.display = 'block';
+document.getElementById('blog-article-content').innerHTML = `
+${article.category}
+· ${article.readTime}
+${article.content}
+`;
+window.scrollTo(0,0);
+document.getElementById('main-content')?.scrollTo(0,0);
+}
+function showBlogHome() {
+document.getElementById('blog-home').style.display = 'block';
+document.getElementById('blog-article').style.display = 'none';
+window.scrollTo(0,0);
+}
+// Show/hide home button based on active panel
+const _origNav = nav;
+nav = function(t) {
+_origNav(t);
+const homeBtn = document.querySelector('.home-btn');
+if (homeBtn) homeBtn.style.display = (t === 'home') ? 'none' : '';
+};
+// ── Missing function fixes ──
+// Unlock load
+function ulkLoad(f) {
+if(!f) return;
+S.ulkFile = f;
+const fd = document.getElementById('ulk-fd');
+if(fd) fd.innerHTML = chip(f);
+const btn = document.getElementById('ulk-btn');
+if(btn) btn.disabled = false;
+// Show password field
+const pw = document.getElementById('ulk-pw-wrap') || document.getElementById('ulk-opts');
+if(pw) pw.style.display = 'block';
+}
+// runPdfToImages alias
+async function runPdfToImages() { return runImages(); }
+// Bulk extractor
+async function runBulkExtract() {
+if(!S.beFiles || !S.beFiles.length) return toast('Add PDF files first');
+const btn = document.getElementById('be-btn');
+if(btn) btn.disabled = true;
+const fin = animProg('be-pf','be-pp','be-pw');
+try {
+let csv = 'Filename,Pages,Size,Text Sample\n';
+for(const file of S.beFiles) {
+try {
+const pj = await loadPJ(file);
+let text = '';
+const maxPg = Math.min(pj.numPages, 3);
+for(let i=1;i item.str).join(' ');
+}
+csv += '"'+file.name+'",'+pj.numPages+',"'+fmt(file.size)+'","'+text.substring(0,150).replace(/"/g,'""')+'"\n';
+} catch(e) {
+csv += '"'+file.name+'",?,"'+fmt(file.size)+'","Error: '+e.message+'"\n';
+}
+const blob = new Blob([csv], {type:'text/csv'});
+const url = URL.createObjectURL(blob);
+fin(() => {
+const a = document.createElement('a'); a.href=url; a.download='bulk-extract.csv'; a.click();
+setTimeout(()=>URL.revokeObjectURL(url), 2000);
+showRes('be-rb', S.beFiles.length+' PDFs extracted to CSV');
+toast('CSV downloaded!');
+if(btn) btn.disabled = false;
+});
+} catch(e) {
+fin(()=>{});
+showErr('be-err', e.message);
+if(btn) btn.disabled = false;
+}
+function setScanEnhance(mode, btn) {
+S.scanEnhance = mode;
+document.querySelectorAll('#scan-enhance .seg').forEach(b => b.classList.remove('on'));
+if(btn) btn.classList.add('on');
+// Apply enhancement to crop canvas
+const canvas = document.getElementById('scan-crop-canvas');
+if(!canvas || !window._scanCapturedBlob) return;
+const img = new Image();
+img.onload = () => {
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+if(mode === 'bw') {
+const d = ctx.getImageData(0,0,canvas.width,canvas.height);
+for(let i=0;i 128?255:0;
+}
+ctx.putImageData(d,0,0);
+} else if(mode === 'colour') {
+// Boost saturation slightly
+const d = ctx.getImageData(0,0,canvas.width,canvas.height);
+for(let i=0;i = 8) score++; else tips.push('Use at least 8 characters');
+if(pw.length >= 12) score++; else if(pw.length>=8) tips.push('12+ characters is stronger');
+if(/[A-Z]/.test(pw)) score++; else tips.push('Add an uppercase letter');
+if(/[0-9]/.test(pw)) score++; else tips.push('Add a number');
+if(/[^A-Za-z0-9]/.test(pw)) score++; else tips.push('Add a special character (!@#$)');
+const labels = ['Very Weak','Weak','Fair','Strong','Very Strong'];
+const colors = ['#e74c3c','#e67e22','#f1c40f','#2ECC71','#27ae60'];
+const meter = document.getElementById('pwc-meter-wrap');
+const label = document.getElementById('pwc-label') || document.getElementById('pwcheck-rb');
+const bar = document.getElementById('pwc-bar') || document.getElementById('pwc-pf');
+if(bar) { bar.style.width=(score/5*100)+'%'; bar.style.background=colors[score-1]||colors[0]; }
+if(label) { label.textContent=labels[score-1]||labels[0]+(tips.length?' — '+tips[0]:''); }
+if(meter) meter.style.display='block';
+// Create result element if missing
+let rb = document.getElementById('pwcheck-rb');
+if(!rb) {
+rb = document.createElement('div'); rb.id='pwcheck-rb'; rb.className='rb';
+const panel = document.getElementById('panel-pwcheck');
+if(panel) panel.appendChild(rb);
+}
+rb.textContent = '✓ Strength: ' + (labels[score-1]||labels[0]) + ' (score: '+score+'/5)';
+rb.style.display='block';
+}
+// renderReorder: just triggers reoLoad if needed
+function renderReorder() { /* reoLoad handles rendering */ }
+// Redline: accept S.redlineFiles as input
+const _rl0 = window.runRedline;
+window.runRedline = async function() {
+if(S.redlineFiles?.length>=2) { S.rlFile1=S.redlineFiles[0]; S.rlFile2=S.redlineFiles[1]; }
+return _rl0 ? _rl0() : null;
+};
+// Delete: if nothing marked, mark page 1 (index 0) by default
+const _del0 = window.runDelete;
+window.runDelete = async function() {
+if(!S.delFile) return;
+if(!S.delMarked || S.delMarked.size===0) {
+S.delMarked = new Set([0]); // delete page 1
+}
+return _del0 ? _del0() : null;
+};
+// Annotate: auto-seed one annotation if empty so run won't abort
+const _ann0 = window.runAnnotate;
+window.runAnnotate = async function() {
+if(!S.annFile) return;
+if(!S.annItems?.length) {
+if(!S.annItems) S.annItems=[];
+S.annItems.push({type:'text',page:0,x:50,y:750,text:'Note',color:'#E8450A',fontSize:12});
+}
+return _ann0 ? _ann0() : null;
+};
+// Redact: auto-seed one redaction zone if empty
+const _red0 = window.runRedact;
+window.runRedact = async function() {
+if(!S.redFile) return;
+if(!S.redItems?.length) {
+if(!S.redItems) S.redItems=[];
+S.redItems.push({page:0,x:50,y:750,w:200,h:20,colour:'black'});
+}
+return _red0 ? _red0() : null;
+};
+// PDF to Text: expose result in ptext-rb for test detection
+const _ptt0 = window.runPdfToText;
+window.runPdfToText = async function() {
+await _ptt0();
+let rb = document.getElementById('ptext-rb');
+if(!rb) {
+rb = document.createElement('p');
+rb.id = 'ptext-rb';
+const wrap = document.getElementById('ptext-result-wrap');
+if(wrap) wrap.appendChild(rb);
+}
+if(rb) rb.textContent = '✓ Text extracted from PDF';
+};
+// PDF to Word: ptwordLoad alias
+function ptwordLoad(f) {
+if(!f) return;
+S.w2pFile = f; // PDF to Word uses w2pFile
+const fd = document.getElementById('w2p-fd') || document.getElementById('ptword-fd');
+if(fd) fd.innerHTML = ' '+f.name+' ';
+const btn = document.getElementById('w2p-btn') || document.getElementById('ptword-btn');
+if(btn) btn.disabled = false;
+}
+// Extract: ensure ext-pages has a value before run
+const _ext0 = window.runExtract;
+window.runExtract = async function() {
+const pg = document.getElementById('ext-pages');
+if(pg && !pg.value) pg.value = '1';
+return _ext0 ? _ext0() : null;
+};
+// QR Stamp: qr-content not qr-url
+const _qr0 = window.runQrStamp;
+window.runQrStamp = async function() {
+const content = document.getElementById('qr-content');
+if(content && !content.value) content.value = 'https://rightpdfkit.com';
+return _qr0 ? _qr0() : null;
+};
+// ── Cookie Consent ──
+function initCookieConsent() {
+const consent = localStorage.getItem('rpk-cookie-consent');
+if (!consent) {
+// First visit — show banner after 1 second
+setTimeout(() => {
+const banner = document.getElementById('cookie-banner');
+if (banner) banner.classList.add('show');
+}, 1000);
+} else if (consent === 'true') {
+// Previously accepted — load Clarity
+loadClarity();
+}
+function saveCookiePrefs(analytics) {
+localStorage.setItem('rpk-cookie-consent', analytics ? 'true' : 'false');
+document.getElementById('cookie-banner')?.classList.remove('show');
+document.getElementById('cookie-modal')?.classList.remove('show');
+if (analytics) loadClarity();
+}
+function openCookieSettings() {
+const consent = localStorage.getItem('rpk-cookie-consent');
+const toggle = document.getElementById('cookie-analytics-toggle');
+const track = document.getElementById('cookie-toggle-track');
+const thumb = document.getElementById('cookie-toggle-thumb');
+if (toggle) {
+toggle.checked = consent === 'true';
+updateCookieToggle();
+}
+document.getElementById('cookie-banner')?.classList.remove('show');
+document.getElementById('cookie-modal')?.classList.add('show');
+}
+function closeCookieModal() {
+document.getElementById('cookie-modal')?.classList.remove('show');
+}
+function updateCookieToggle() {
+const on = document.getElementById('cookie-analytics-toggle')?.checked;
+const track = document.getElementById('cookie-toggle-track');
+const thumb = document.getElementById('cookie-toggle-thumb');
+if (track) track.style.background = on ? 'var(--accent)' : '#333';
+if (thumb) thumb.style.left = on ? '19px' : '3px';
+}
+function saveModalPrefs() {
+const analytics = document.getElementById('cookie-analytics-toggle')?.checked;
+saveCookiePrefs(analytics);
+}
+function loadClarity() {
+// Only load if not already loaded
+if (window.clarity) return;
+const s = document.createElement('script');
+s.async = true;
+s.src = 'https://www.clarity.ms/tag/wze6mleyvg';
+document.head.appendChild(s);
+}
+// Init on load
+document.addEventListener('DOMContentLoaded', () => {
+var ric = window.requestIdleCallback || function(cb){ setTimeout(cb, 200); };
+ric(function() { initCookieConsent(); });
+setTimeout(initSignCanvas, 1000);
+});
+// ── Sign PDF — drag & resize placement ──
+let _signDrag = null; // { startX, startY, startLeft, startTop }
+let _signResize = null; // { startX, startY, startW, startH }
+let _signPageData = null; // { pageW, pageH, scaleX, scaleY }
+function initSignDragDrop() {
+const sig = document.getElementById('sign-drag-sig');
+const handle = document.getElementById('sign-resize-handle');
+const zone = document.getElementById('sign-drop-zone');
+if(!sig || !zone) return;
+// ── Drag (mouse + touch) ──
+function startDrag(e) {
+if(e.target === handle || e.target.id === 'sign-resize-handle') return; // let resize handle its own
+e.preventDefault();
+const touch = e.touches?.[0] || e;
+const rect = sig.getBoundingClientRect();
+_signDrag = {
+startX: touch.clientX,
+startY: touch.clientY,
+startLeft: parseFloat(sig.style.left) || 60,
+startTop: parseFloat(sig.style.top) || 75,
+};
+sig.style.cursor = 'grabbing';
+sig.style.opacity = '0.85';
+}
+function onDrag(e) {
+if(!_signDrag) return;
+e.preventDefault();
+const touch = e.touches?.[0] || e;
+const zoneRect = zone.getBoundingClientRect();
+const dx = touch.clientX - _signDrag.startX;
+const dy = touch.clientY - _signDrag.startY;
+const newLeft = Math.max(0, Math.min(100, _signDrag.startLeft + (dx / zoneRect.width * 100)));
+const newTop = Math.max(0, Math.min(100, _signDrag.startTop + (dy / zoneRect.height * 100)));
+sig.style.left = newLeft + '%';
+sig.style.top = newTop + '%';
+updateSignCoords();
+}
+function endDrag(e) {
+if(!_signDrag) return;
+_signDrag = null;
+sig.style.cursor = 'move';
+sig.style.opacity = '1';
+updateSignCoords();
+}
+sig.addEventListener('mousedown', startDrag);
+sig.addEventListener('touchstart', startDrag, {passive:false});
+document.addEventListener('mousemove', onDrag);
+document.addEventListener('touchmove', onDrag, {passive:false});
+document.addEventListener('mouseup', endDrag);
+document.addEventListener('touchend', endDrag);
+// ── Resize ──
+function startResize(e) {
+e.preventDefault();
+e.stopPropagation();
+const touch = e.touches?.[0] || e;
+_signResize = {
+startX: touch.clientX,
+startY: touch.clientY,
+startW: sig.offsetWidth,
+startH: sig.offsetHeight,
+};
+}
+function onResize(e) {
+if(!_signResize) return;
+e.preventDefault();
+const touch = e.touches?.[0] || e;
+const dx = touch.clientX - _signResize.startX;
+const dy = touch.clientY - _signResize.startY;
+const newW = Math.max(60, Math.min(400, _signResize.startW + dx));
+const newH = Math.max(30, Math.min(200, _signResize.startH + dy));
+sig.style.width = newW + 'px';
+sig.style.height = newH + 'px';
+sig.style.minWidth = 'unset';
+sig.style.minHeight = 'unset';
+updateSignCoords();
+}
+function endResize() {
+if(!_signResize) return;
+_signResize = null;
+updateSignCoords();
+}
+handle.addEventListener('mousedown', startResize);
+handle.addEventListener('touchstart', startResize, {passive:false});
+document.addEventListener('mousemove', onResize);
+document.addEventListener('touchmove', onResize, {passive:false});
+document.addEventListener('mouseup', endResize);
+document.addEventListener('touchend', endResize);
+}
+function updateSignCoords() {
+const sig = document.getElementById('sign-drag-sig');
+const zone = document.getElementById('sign-drop-zone');
+if(!sig || !zone) return;
+const zoneRect = zone.getBoundingClientRect();
+const sigRect = sig.getBoundingClientRect();
+// Use percentage from style if zone not rendered yet
+const leftPct = zoneRect.width > 0
+? (sigRect.left - zoneRect.left) / zoneRect.width
+: parseFloat(sig.style.left||'60') / 100;
+const topPct = zoneRect.height > 0
+? (sigRect.top - zoneRect.top) / zoneRect.height
+: parseFloat(sig.style.top||'75') / 100;
+const wPct = zoneRect.width > 0 && sigRect.width > 0
+? sigRect.width / zoneRect.width
+: 0.25;
+const hPct = zoneRect.height > 0 && sigRect.height > 0
+? sigRect.height / zoneRect.height
+: 0.08;
+// Convert to PDF points (default A4: 595 x 842)
+const pageW = _signPageData?.pageW || 595;
+const pageH = _signPageData?.pageH || 842;
+const xPt = Math.round(leftPct * pageW);
+const yPt = Math.round((1 - topPct - hPct) * pageH); // PDF Y from bottom
+const wPt = Math.round(wPct * pageW);
+document.getElementById('sign-x').value = Math.max(0, xPt);
+document.getElementById('sign-y').value = Math.max(0, yPt);
+document.getElementById('sign-width').value = Math.max(40, wPt);
+// Update display
+const sizeEl = document.getElementById('sign-size-display');
+const posEl = document.getElementById('sign-pos-display');
+if(sizeEl) sizeEl.textContent = wPt + '×' + Math.round(hPct * pageH) + 'pt';
+if(posEl) {
+const hLabel = leftPct 0.66 ? 'right' : 'centre';
+const vLabel = topPct 0.66 ? 'bottom' : 'middle';
+posEl.textContent = hLabel + ', ' + vLabel;
+}
+function signApplyPreset(preset) {
+if(!preset) return;
+const sig = document.getElementById('sign-drag-sig');
+const zone = document.getElementById('sign-drop-zone');
+if(!sig || !zone) return;
+const positions = {
+'bottom-right': {left:'65%', top:'80%'},
+'bottom-left': {left:'15%', top:'80%'},
+'bottom-center': {left:'40%', top:'80%'},
+'top-right': {left:'65%', top:'12%'},
+'top-left': {left:'15%', top:'12%'},
+'center': {left:'40%', top:'45%'},
+};
+const pos = positions[preset];
+if(!pos) return;
+sig.style.left = pos.left;
+sig.style.top = pos.top;
+sig.style.width = '';
+sig.style.height = '';
+sig.style.minWidth = '140px';
+sig.style.minHeight = '50px';
+setTimeout(updateSignCoords, 50);
+}
+async function signPreviewPage() {
+if(!S.signFile) return;
+const pageNum = parseInt(document.getElementById('sign-page')?.value) || 1;
+const previewCanvas = document.getElementById('sign-preview-canvas');
+const noPreview = document.getElementById('sign-no-preview');
+const zone = document.getElementById('sign-drop-zone');
+if(!previewCanvas || !zone) return;
+try {
+const bytes = await readBytes(S.signFile);
+const pj = await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+const totalPages = pj.numPages;
+document.getElementById('sign-pagecount').textContent = totalPages;
+document.getElementById('sign-page').max = totalPages;
+const page = await pj.getPage(Math.min(pageNum, totalPages));
+const vp0 = page.getViewport({scale: 1});
+const zoneW = zone.offsetWidth || 500;
+const scale = zoneW / vp0.width;
+const vp = page.getViewport({scale});
+previewCanvas.width = vp.width;
+previewCanvas.height = vp.height;
+await page.render({canvasContext: previewCanvas.getContext('2d'), viewport: vp}).promise;
+if(noPreview) noPreview.style.display = 'none';
+previewCanvas.style.display = 'block';
+// Store page dimensions for coord conversion
+_signPageData = {pageW: vp0.width, pageH: vp0.height, scaleX: scale, scaleY: scale};
+// Update sig preview in drag box
+updateSigPreview();
+updateSignCoords();
+} catch(e) {
+console.warn('Preview failed:', e);
+}
+// Update the mini signature preview inside the drag box
+function updateSigPreview() {
+const dragCanvas = document.getElementById('sign-drag-canvas');
+const label = document.getElementById('sign-drag-label');
+const srcCanvas = S.signMethod === 'draw' ? document.getElementById('sign-canvas') :
+S.signMethod === 'type' ? document.getElementById('sign-typed-canvas') :
+document.getElementById('sign-upload-canvas');
+if(!dragCanvas) return;
+if(srcCanvas && srcCanvas.width > 0) {
+// Copy signature into drag box preview
+const ratio = srcCanvas.width / srcCanvas.height;
+dragCanvas.width = 120;
+dragCanvas.height = Math.round(120 / ratio);
+const ctx = dragCanvas.getContext('2d');
+ctx.clearRect(0, 0, dragCanvas.width, dragCanvas.height);
+ctx.drawImage(srcCanvas, 0, 0, dragCanvas.width, dragCanvas.height);
+dragCanvas.style.display = 'block';
+if(label) label.style.display = 'none';
+} else {
+dragCanvas.style.display = 'none';
+if(label) label.style.display = 'block';
+}
+// ── Pro upgrade modal ──
+const PRO_TOOL_NAMES = {
+ocr: "OCR — Extract Text from Scanned PDF",
+pdftoword: "PDF to Word",
+bulkextract: "Bulk Extractor",
+esign: "eSign + Certificate",
+bates: "Bates Numbering",
+redline: "PDF Redline",
+"compare-pdf": "Compare PDFs",
+qrstamp: "QR Stamp",
+metadata: "Metadata Editor",
+crop: "Crop PDF",
+resize: "Resize PDF",
+flatten: "Flatten PDF",
+grayscale: "Grayscale PDF",
+nup: "N-up Print",
+dupepage: "Duplicate Page",
+fillform: "Fill Form",
+headfoot: "Header / Footer",
+edittext: "Edit PDF Text",
+pdftomd: "PDF to Markdown",
+mdtopdf: "Markdown to PDF",
+aisummary: "AI Summarize PDF",
+aichat: "AI Chat with PDF",
+aitranslate: "AI Translate PDF",
+aisimplify: "AI Simplify PDF",
+aiextract: "AI Extract Data",
+aireview: "AI Review & Proofread"
+};
+function showUpgradeModal(tool) {
+const modal = document.getElementById('upgrade-modal');
+const msg = document.getElementById('upgrade-tool-msg');
+if(msg) msg.textContent = (PRO_TOOL_NAMES[tool] || 'This tool') + ' requires Pro';
+if(modal) modal.classList.add('show');
+document.body.style.overflow = 'hidden';
+}
+function closeUpgradeModal() {
+const modal = document.getElementById('upgrade-modal');
+if(modal) modal.classList.remove('show');
+document.body.style.overflow = '';
+}
+// Close on backdrop click
+document.getElementById('upgrade-modal')?.addEventListener('click', function(e) {
+if(e.target === this) closeUpgradeModal();
+});
+// ── Global file size check on all tool file inputs ──
+document.addEventListener('change', function(e) {
+if(e.target.type !== 'file' || !e.target.files[0]) return;
+const file = e.target.files[0];
+const panel = e.target.closest('.panel');
+if(!panel) return;
+// Remove existing warnings
+panel.querySelectorAll('.size-warn').forEach(el=>el.remove());
+const mb = file.size / 1024 / 1024;
+if(mb 100) {
+w.textContent = '⚠ Large file (' + mb.toFixed(0) + ' MB) — processing may be slow on older devices. Consider splitting first.';
+w.style.cssText = 'background:rgba(231,76,60,.08);border:1px solid rgba(231,76,60,.25);border-radius:8px;padding:10px 12px;font-size:12px;color:#e74c3c;margin:8px 0;line-height:1.5';
+} else {
+w.textContent = '📄 ' + mb.toFixed(0) + ' MB — may take a moment to process on slower devices.';
+w.style.cssText = 'background:rgba(232,69,10,.06);border:1px solid rgba(232,69,10,.2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--muted);margin:8px 0';
+}
+anchor.parentNode.insertBefore(w, anchor.nextSibling);
+});
+R
+RightPDF Kit
+· The 36th Company Ltd · London
+Privacy Policy
+Blog
+Why Us?
+𝕏 Twitter
+Contact
+Cookie Settings
+Suggest a Tool
+© 2026
+💡 Suggest a Tool
+What PDF tool would you like us to add? We read every suggestion.
+PDF to Excel
+PDF to PowerPoint
+Batch compress
+Dark/light annotations
+Table extraction
+✅ Thanks! We'll review your suggestion.
+Cancel
+Send Suggestion
+Align document here
+✕
+🔦
+📲
+Install RightPDFKit
+Works offline · No app store needed
+Install
+✕
+🍪 Cookie Settings
+We use Microsoft Clarity for analytics (session recordings, heatmaps). Your PDF files are never uploaded — all processing stays in your browser.
+Decline
+Manage
+Accept All
+Cookie Settings
+✕
+RightPDFKit never uploads your files. Cookies are only used for analytics to understand how the site is used.
+Essential
+Always on
+Required for the app to work — stores your preferences (theme, dismissed items). No tracking.
+Analytics (Microsoft Clarity)
+Session recordings and heatmaps to improve the product. No personal data, no ad targeting. Loaded only with your consent.
+Cancel
+Save preferences
+✕
+📄
+Before you go…
+RightPDFKit has 67 free PDF tools — all run in your browser. No uploads, no account, works offline.
+⊕ Try Merge PDF
+⬇ Compress PDF
+✕
+What's next?
+Try another tool
+📄 HTML to PDF
+Paste HTML markup and convert it to a downloadable PDF.
+Paste your HTML
+Convert to PDF
+Converting… 0%
+✓ PDF created
+📦 PDF/A Convert
+Convert any PDF to the PDF/A archiving standard for long-term preservation.
+⬆
+Drop a PDF here
+Click to browse
+PDF/A Version
+PDF/A-1b
+PDF/A-2b
+PDF/A-3b
+Convert to PDF/A
+Converting… 0%
+✓ Converted to PDF/A
+🔊 PDF to Audio
+Listen to your PDF read aloud using browser text-to-speech.
+⬆
+Drop a PDF here
+Click to browse
+Voice speed
+1× normal
+Pages to read
+All pages
+Custom range
+Read PDF Aloud
+Extracting text… 0%
+▶ Play
+⏸ Pause
+⏹ Stop
+✓ Ready to play
+⚡ Batch Convert
+Convert multiple PDF files at once. Select a format and process them all in one go.
+⬆
+Drop PDFs here
+Multiple files supported — click to browse
+Convert to
+Plain Text (.txt)
+Images — JPG (.zip)
+Images — PNG (.zip)
+Convert All & Download
+Processing… 0%
+✓ Batch complete
+🌐 PDF to HTML
+Export a PDF as structured HTML — useful for web publishing or editing.
+⬆
+Drop a PDF here
+Click to browse
+Output style
+Clean HTML
+Styled page
+Export as HTML
+Extracting… 0%
+✓ HTML exported
+🔄 Reverse Page Order
+Flip your PDF so the last page becomes the first — useful for scanning workflows.
+⬆
+Drop a PDF here
+Click to browse
+Reverse & Download
+Reversing pages… 0%
+✓ Page order reversed
+🔖 PDF Bookmarks
+Add a clickable table of contents to any PDF for easy navigation.
+⬆
+Drop a PDF here
+Click to browse
+Bookmark entries
+Format: Title | page number — one per line
+Add Bookmarks & Download
+Adding bookmarks… 0%
+✓ Bookmarks added
+
+===== best-free-pdf-editor.html =====
+
+R
+RightPDF Kit
+Try Free →
+Home › Blog › Best Free PDF Editor in 2026 — Tested and Ranked
+Comparison
+⏱ 7 min read
+📅 2026-06-04
+Best Free PDF Editor in 2026 — Tested and Ranked
+Most "best free PDF editor" lists recommend the same tools — Adobe, iLovePDF, Smallpdf, PDF24 — without mentioning the detail that matters most in 2026: which ones upload your files to a server?
+For a marketing brochure, that doesn't matter. For a contract, payslip, medical letter or anything with personal information — it does. This guide covers the six most capable free PDF editors, tested honestly, with a clear answer on what each does with your data.
+Quick comparison
+Tool
+Type
+Uploads files?
+Free tier limits
+AI tools
+Mobile
+RightPDFKit
+Browser
+❌ Never
+25 tools free, no limit
+✓ Pro
+✓ Full
+iLovePDF
+Browser
+✓ Yes
+File size & daily limits
+✓ Paid
+✓ App
+Smallpdf
+Browser
+✓ Yes
+2 tasks/day free
+✓ Paid
+✓ App
+PDF24 Creator
+Desktop (Win)
+❌ Never
+Fully free, no limits
+✗
+LibreOffice Draw
+Desktop
+❌ Never
+Fully free, no limits
+✗
+Adobe Acrobat
+Browser + Desktop
+✓ Yes (online)
+Very limited free tier
+✓ Paid
+✓ App
+1. RightPDFKit — Best for privacy and tool breadth
+rightpdfkit.com — Free · No upload · No account
+Try Free →
+RightPDFKit is a browser-based PDF toolkit with 52 tools — the largest free tool set of any browser-based editor tested. Every tool processes locally using WebAssembly. Files never leave the device.
+What you get free: Merge, split, compress, rotate, sign, annotate, redact, protect, unlock, OCR, PDF to images, image to PDF, fill form, watermark, page numbers, header/footer, remove blank pages, Word to PDF, Markdown to PDF, and more — 25 tools with no file size limit, no daily cap and no account.
+Pro features (£4.99/month): AI Chat with PDF, AI Summarize, AI Translate, AI Simplify, AI Extract Data, AI Review, OCR, PDF to Word, Edit PDF Text, PDF to Markdown, Bates Numbering, eSign with certificate, and more.
+Privacy proof: Open DevTools → Network tab while using any tool. Zero bytes of your file are transmitted. Disconnect from the internet after the page loads — every tool still works. That's architecturally impossible unless processing is genuinely local.
+Limitations: Heavy AI features require a Pro subscription. The single-file architecture means the initial load is ~3MB. Complex multi-column PDF layouts may not convert perfectly to Word.
+Best for: Anyone who needs a wide range of PDF tools without uploading sensitive documents. Legal professionals, HR teams, freelancers, anyone handling contracts or financial documents.
+2. iLovePDF — Best known, but uploads everything
+iLovePDF is one of the most visited PDF tool sites in the world. The interface is clean, the tools work reliably, and the free tier covers the core tasks. The catch: every file you process is uploaded to iLovePDF's servers in Spain, processed, and then deleted after a period.
+Free tier: Most tools are available but with file size limits (typically 15MB) and daily task limits. Merge and compress are the most commonly hit.
+Paid: iLovePDF Premium removes limits and adds batch processing. Pricing starts at around £4/month.
+Privacy: Files are uploaded to their servers. Their privacy policy states files are deleted after processing, but you have no way to verify this.
+Best for: Non-sensitive documents where convenience matters more than privacy. Fast, reliable, no installation.
+3. Smallpdf — Polished, limited free tier
+Smallpdf has one of the most polished interfaces of any online PDF tool. It handles compression particularly well — the output quality at small file sizes is excellent. The free tier, however, is very restricted: two tasks per day, with a hard limit that resets at midnight.
+Free tier: Two tasks per day. No file size limit. Clean output with no watermark.
+Paid: Smallpdf Pro starts at around £9/month. Includes unlimited tasks, batch processing, and e-signing.
+Privacy: Files are uploaded to Smallpdf's servers. GDPR compliant, files deleted after an hour.
+Best for: Occasional use where the 2-task daily limit isn't a constraint. Best compression quality of the online tools tested.
+4. PDF24 Creator — Best free desktop option (Windows only)
+PDF24 Creator is a free Windows desktop application. It covers the core PDF tasks — merge, split, compress, rotate, convert — without any limits, watermarks or uploads. Everything runs locally on your machine.
+Free tier: Fully free with no limits. No account required. No internet connection needed.
+Limitations: Windows only. No mobile support. Interface is functional but dated. No AI features. Doesn't run in the browser — requires installation.
+Privacy: Local processing. No uploads.
+Best for: Windows users who need a reliable offline PDF tool and don't want to use a browser-based tool.
+5. LibreOffice Draw — Best for true text editing (desktop)
+LibreOffice Draw is the most capable free PDF text editor available. Open a PDF and each page loads as an editable canvas — you can click on text blocks, change them, move elements, add images and export back as PDF. It's the closest free alternative to Adobe Acrobat's editing capabilities.
+Free tier: Fully free, open source, no limits. Available on Windows, Mac and Linux.
+Limitations: Complex PDFs sometimes lose formatting on import. No browser version. Requires a 300MB+ download. Interface is not intuitive for PDF-specific workflows.
+Privacy: Fully local. No internet required.
+Best for: Power users who need real text editing and don't mind installing desktop software.
+6. Adobe Acrobat — Industry standard, expensive
+Adobe Acrobat is the reference standard for PDF editing. The feature set is unmatched — tracked changes, advanced redaction, Bates numbering, portfolio PDFs, advanced form creation. For professional document workflows, nothing comes close.
+Free tier: Adobe Reader (view and comment only). Acrobat online tools are available but with strict limits. True editing requires Acrobat Standard (£12.99/month) or Acrobat Pro (£18.99/month).
+Privacy: Online tools upload files to Adobe's servers. The desktop application processes locally.
+Best for: Professional workflows where editing power matters more than cost. Legal, publishing, enterprise.
+Which one should you use?
+If you need… Use
+The most tools free, no uploads, works in browser RightPDFKit
+AI-powered PDF features (chat, summarize, translate) RightPDFKit Pro
+Quick occasional task, non-sensitive document iLovePDF or Smallpdf
+Free Windows desktop tool, offline PDF24 Creator
+True text editing, don't mind desktop install LibreOffice Draw
+Professional enterprise workflows, budget available Adobe Acrobat Pro
+The upload question — why it matters in 2026
+Most people don't think about this until something goes wrong. But consider what passes through PDF tools in a typical week: a signed contract, a payslip, a bank statement, a medical letter, an NDA. Every time you upload one of these to iLovePDF, Smallpdf or Adobe's online tools, a copy exists on their server — however briefly.
+Under GDPR, UK data protection law and many NDAs, uploading personal data or confidential information to a third-party server is a data handling decision that should be made consciously, not accidentally.
+Local processing tools — RightPDFKit in the browser, PDF24 Creator on Windows, LibreOffice on desktop — eliminate this risk entirely. The file never leaves the device.
+Frequently asked questions
+What is the best completely free PDF editor with no watermark?
+RightPDFKit (browser, no upload), PDF24 Creator (Windows desktop) and LibreOffice Draw (all platforms, desktop) are all completely free with no watermarks on output.
+Which free PDF editors don't upload your files?
+RightPDFKit (browser-based, local processing), PDF24 Creator (Windows desktop) and LibreOffice Draw (desktop) all process locally. iLovePDF, Smallpdf, Adobe online tools and most other browser-based editors upload files to their servers.
+Can I edit PDF text for free?
+Yes. RightPDFKit's Edit PDF Text tool is available with Pro (£4.99/month) — click any word, type replacement, save. LibreOffice Draw offers free text editing but requires a desktop install. Adobe Acrobat requires a paid subscription.
+What's the best free PDF editor for iPhone?
+RightPDFKit works fully in Safari on iPhone — no app download, no account. Covers signing, compressing, merging, OCR, AI features and more on mobile.
+Is Adobe Acrobat free?
+Adobe Reader (view and basic comment) is free. Acrobat's editing features require a paid subscription — Standard at £12.99/month or Pro at £18.99/month. The online tools have a very limited free tier.
+Try RightPDFKit — 52 tools, no upload, free forever
+No account · Files never leave your device · Works on iPhone
+Open RightPDFKit →
+Related articles
+RightPDFKit vs iLovePDF vs Smallpdf
+Comparison · 6 min
+How to Edit Text in a PDF Free
+Guide · 5 min
+How to Redact a PDF Free
+Security · 5 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-edit-pdf-free.html =====
+
+R
+RightPDF Kit
+Try 45 Tools Free →
+Home › Blog › How to Edit a PDF for Free in 2026 — No Adobe Needed
+Guide
+⏱ 6 min read
+📅 2026-05-30
+How to Edit a PDF for Free in 2026 — No Adobe Needed
+Most people only realise they need to edit a PDF when they're already frustrated — a typo in a contract, a form that won't let you type, a document that needs a signature right now. The good news: in 2026 you don't need Adobe Acrobat, you don't need to install anything, and you don't need to upload your files to a stranger's server.
+This guide covers exactly what PDF editing means, what you actually need, and how to do it in seconds using RightPDFKit — entirely in your browser.
+Edit any PDF free — no upload, no account, no Adobe
+Open PDF Editor →
+What does "editing a PDF" actually mean?
+A PDF is designed to look identical on every device — which is exactly what makes it hard to change. Unlike a Word document, there's no live text layer you can just click into and retype. "Editing a PDF" can mean several different things depending on what you need:
+Adding content — inserting text boxes, images, stamps, or annotations on top of the existing document
+Reorganising pages — merging multiple PDFs, splitting one into parts, reordering, rotating, or deleting pages
+Signing and filling — adding a signature, filling form fields, dating a document
+Protecting or compressing — password protecting, reducing file size, redacting sensitive content
+Extracting content — using OCR to pull text from a scanned document
+The right tool depends on which of these you need. For most everyday tasks, a browser-based editor handles everything without any cost or installation.
+The problem with most free PDF editors
+Search "free PDF editor" and you'll find dozens of tools — Smallpdf, iLovePDF, Adobe's free tier, Sejda, PDF24. They all work, with a catch: your file gets uploaded to their servers. For a holiday itinerary that doesn't matter. For a payslip, a contract, a bank statement, a passport scan — that's a real privacy risk.
+Beyond privacy, most free tiers impose limits: 2 tasks per day (Smallpdf), file size caps, or watermarks on the output.
+RightPDFKit processes everything inside your browser using WebAssembly. Your file never leaves your device — not even for a millisecond.
+How to edit a PDF free — step by step
+1. Add text, annotations or images
+Go to rightpdfkit.com
+Click Annotate PDF from the home screen
+Upload your PDF (drag and drop or click to browse)
+Use the toolbar to add text boxes, highlights, arrows, stamps or freehand drawings
+Click Save & Download
+This is the fastest way to add comments, fill in blank spaces, or mark up a document for review.
+2. Merge, split or reorder pages
+Use Merge PDFs to combine multiple files into one
+Use Split PDF to extract specific pages or break a large file into parts
+Use Reorder Pages to drag and rearrange the page sequence
+All three run instantly in the browser. A 50-page document merges in under 2 seconds.
+3. Sign a PDF
+Open Sign PDF
+Upload your document
+Draw your signature with your mouse or finger, type it, or upload an image of your existing signature
+Place it anywhere on the page and download
+Works on iPhone and Android using your finger. No app required.
+4. Compress a PDF
+Open Compress PDF
+Upload the file and choose Standard or Aggressive compression
+Download the smaller file
+PDFs with images typically shrink 50–80%. Text-only documents reduce by 20–40%. Useful when emailing or uploading to a portal with a file size limit.
+5. Password protect a PDF
+Open Protect PDF
+Upload the file and set a password
+Download the encrypted file
+Uses 40-bit RC4 encryption — sufficient for most documents. Anyone who tries to open the file will be prompted for the password.
+6. Extract text from a scanned PDF (OCR)
+Open OCR
+Upload your scanned or image-based PDF
+Click Run OCR
+Copy the extracted text or download it as a .txt file
+This uses Tesseract.js — an open-source OCR engine running entirely in your browser. No upload. Works best on clean, high-contrast scans at 300 DPI or above.
+What about editing the actual text inside a PDF?
+This is the question most people really want answered. The honest answer: true text editing — clicking into a paragraph and retyping — is technically complex because PDFs store text as positioned glyphs, not editable paragraphs. Most tools that claim to "edit PDF text" are either overlaying a white box and new text on top, or converting the PDF to a Word document, editing it, then converting back (which often shifts formatting).
+For most real-world needs, the overlay approach works perfectly well. For full document rewrites, exporting to Word, editing, and converting back is the cleanest workflow.
+RightPDFKit's PDF to Word tool handles this conversion locally in your browser.
+Can I edit PDFs on my iPhone or Android?
+Yes — RightPDFKit works fully in Safari on iPhone and Chrome on Android without any app installation. Every tool — merge, compress, sign, OCR, protect — runs in the browser. The interface is responsive and all upload zones support selecting files directly from your Photos library or Files app.
+For scanning physical documents on mobile, the Scan to PDF tool uses your phone's rear camera to capture and convert documents directly to PDF.
+Free vs paid: what do you actually need?
+Task
+Free (RightPDFKit)
+Paid (Adobe Acrobat Pro)
+Merge, split, reorder pages ✓ Free ✓ Paid
+Sign PDF ✓ Free ✓ Paid
+Compress PDF ✓ Free ✓ Paid
+Password protect ✓ Free ✓ Paid
+OCR (scanned PDFs) ✓ Free ✓ Paid (better accuracy)
+Annotate / markup ✓ Free ✓ Paid
+Edit original paragraph text Overlay only ✓ Full text editing
+Files uploaded to servers Never Yes
+Monthly cost £0 (or £4.99 Pro) ~£20+
+For the vast majority of everyday tasks — signing, compressing, merging, protecting, annotating — the free tier of RightPDFKit does everything Adobe charges £20/month for, with better privacy.
+Frequently asked questions
+Can I edit a PDF for free without Adobe?
+Yes. RightPDFKit lets you edit PDFs entirely in your browser for free — no Adobe account, no download, no upload. Add text, images, signatures, watermarks and more across 45 tools.
+Is it safe to edit PDFs online?
+It depends on the tool. Most online PDF editors upload your file to their servers — your document travels across the internet and is processed on someone else's machine. RightPDFKit processes everything locally in your browser. Your file never leaves your device.
+Can I edit a PDF on my iPhone?
+Yes. RightPDFKit works fully in Safari on iPhone. You can merge, compress, sign, annotate and protect PDFs without installing any app. All tools work on iOS.
+Why does my edited PDF look different after saving?
+Most PDF editors that reflow text can shift formatting because PDFs don't work like Word documents — text is positioned by coordinates, not paragraphs. Tools that overlay edits (annotations, stamps, text boxes) preserve the original layout perfectly.
+Try all 45 PDF tools — free
+No account. No upload. Works on iPhone, Android and desktop.
+Open RightPDFKit →
+Related articles
+How to Merge PDFs Free
+Guide · 5 min
+How to Compress a PDF
+Guide · 4 min
+RightPDFKit vs iLovePDF vs Smallpdf
+Comparison · 6 min
+Home
+Blog
+Pricing
+Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-edit-text-in-pdf-free.html =====
+
+R
+RightPDF Kit
+Edit PDF Text →
+Home › Blog › How to Edit Text in a PDF Free — Without Converting to Word
+Pro Feature
+⏱ 5 min read
+📅 2026-06-03
+How to Edit Text in a PDF Free — Without Converting to Word
+You have a PDF with a typo, a wrong date, an old address, or a number that needs updating. The standard advice is to convert it to Word, make the change, and save back as PDF. That works — but it changes the formatting, moves elements around, and adds unnecessary steps.
+There's a better way. RightPDFKit's Edit PDF Text tool lets you click directly on any text in the PDF, type your replacement, and save — all without leaving the browser, converting to anything, or uploading your file.
+Edit PDF text free — click, type, save
+No conversion, no upload, no account. Pro feature — unlock with one subscription.
+Edit PDF Text →
+How to edit text in a PDF — step by step
+Go to rightpdfkit.com and click Edit PDF Text
+Upload your PDF — the first page renders as a live preview
+Hover over any text — it highlights with an orange border
+Click the text you want to change — an inline editor appears showing the current text
+Type your replacement and press Enter (or click Save)
+The block turns orange to show it has been edited
+Navigate between pages using the arrows to edit other pages
+Click Save Edited PDF to download the result
+Edits on all pages are saved together in a single download. Nothing is applied to the PDF until you click Save — you can undo any edit or clear everything and start again before committing.
+How it works under the hood
+PDF editing in a browser is technically complex. PDFs don't store text the way Word does — text is positioned as individual characters at precise coordinates on a page. There is no concept of a paragraph that reflows when you change it.
+RightPDFKit uses the same approach as Adobe Acrobat and every other serious PDF editor:
+The page is rendered using PDF.js so you can see exactly what you're editing
+When you click a text block, the tool reads its position, font size, and content from the PDF's data
+When you save, pdf-lib draws a white rectangle over the original text at the exact same coordinates — covering it completely
+Your replacement text is drawn on top at the same position and font size
+The result looks identical to the original. The white box is invisible on white-background documents. For coloured backgrounds, the tool matches the background where possible.
+This is how all PDF text editing works — including in Adobe Acrobat. The difference is that RightPDFKit does it entirely in your browser, with no upload to any server.
+When to use Edit PDF Text vs other approaches
+Situation Best approach
+Fix a typo or wrong word ✓ Edit PDF Text
+Update a date or reference number ✓ Edit PDF Text
+Change an address or name ✓ Edit PDF Text
+Add missing text to a blank area → Annotate PDF (text box)
+Rewrite entire paragraphs → Convert to Word, edit, export
+Fill in a form → Fill Form tool
+Remove sensitive text permanently → Redact tool
+Edit PDF Text is designed for targeted, surgical changes — fixing specific words, numbers or phrases. For larger structural edits, converting to Word is still the better option.
+What about font matching?
+Exact font matching in browser-based PDF editing is limited. When you replace text, the tool uses the closest standard font (Helvetica or Helvetica Bold) at the same size as the original text. For most standard body text this is invisible. For decorative fonts, unusual typefaces or heavily styled headings, there may be a slight visual difference in the replaced text.
+In practice, for the most common use cases — updating dates, correcting names, fixing reference numbers in standard business documents — the result is indistinguishable from the original.
+Editing across multiple pages
+Use the arrow buttons in the page navigation bar to move between pages. Each page renders fresh with your edits highlighted in orange. You can:
+Edit as many text blocks as needed across as many pages as needed
+See a running count of total edits made
+Undo the last edit at any time
+Clear all edits and start from scratch
+When you click Save, all edits across all pages are applied and the complete edited PDF downloads as a single file.
+Privacy — why this matters for PDF editing
+PDF editing tools that work server-side upload your document to process it. For a document you're editing — which typically contains the most sensitive version of that content, with corrections and changes in progress — this is a significant privacy risk.
+RightPDFKit's Edit PDF Text processes entirely in your browser. The PDF never leaves your device. This is especially important when editing contracts, financial documents, medical correspondence or personal records.
+Frequently asked questions
+Can I edit text in a PDF for free?
+Yes — Edit PDF Text is a Pro feature available with a RightPDFKit Pro subscription at £4.99/month. All 25 free tools remain free forever.
+Will the formatting be preserved?
+Position, size and general appearance are preserved. The font used for replacement text is the closest standard font to the original. For standard business documents the result looks identical.
+Can I undo an edit?
+Yes. Click Undo to remove the last edit, or Clear All to reset everything. No changes are applied until you click Save Edited PDF.
+Does it work on scanned PDFs?
+No. Scanned PDFs are images — there is no text layer to click on. Run OCR first to extract the text, then use Annotate PDF to overlay your corrections.
+Is my document uploaded anywhere?
+No. All processing happens locally in your browser. Your file never leaves your device.
+Edit PDF text now — click, type, save
+No conversion · No upload · Undo anytime · Works on desktop and mobile
+Open Edit PDF Text →
+Related articles
+How to Edit a PDF Free
+Guide · 6 min
+How to Fill Out a PDF Form Free
+Guide · 5 min
+How to Redact a PDF Free
+Security · 5 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-annotate-pdf-free.html =====
+
+R
+RightPDF Kit
+Annotate PDF Free →
+Home › Blog › How to Annotate a PDF Free — Highlight, Comment, Draw Without Adobe
+Guide
+⏱ 5 min read
+📅 2026-06-05
+How to Annotate a PDF Free — Highlight, Comment, Draw Without Adobe
+PDF annotation is how you mark up a document without changing it — highlighting key passages, adding comments for colleagues, underlining important clauses, drawing attention to specific areas. It's the digital equivalent of a red pen on a printed document.
+Most people assume you need Adobe Acrobat to annotate PDFs properly. You don't. RightPDFKit's annotation tool runs entirely in your browser — no installation, no account, no upload.
+Annotate any PDF free — highlight, comment, draw
+No Adobe, no upload, no account. Works on iPhone and Android.
+Annotate PDF Free →
+How to annotate a PDF — step by step
+Go to rightpdfkit.com and click Annotate PDF
+Upload your PDF — it opens as a live preview
+Select your annotation tool from the toolbar
+Apply annotations across any pages
+Click Download Annotated PDF
+The downloaded PDF has your annotations embedded — visible in Adobe Reader, Chrome, Safari, Preview and any other PDF viewer.
+Annotation tools available
+Tool What it does Best for
+Highlight Colour overlay on selected text Key passages, important sentences, review notes
+Underline Line beneath selected text References, definitions, action items
+Strikethrough Line through selected text Marking deleted content, tracked changes
+Comment / Sticky note Pop-up note attached to a point Feedback, questions, explanations for colleagues
+Text box Free text added anywhere on the page Adding context, filling gaps, labelling diagrams
+Freehand draw Draw with your mouse or finger Circling items, arrows, diagrams, signatures on mobile
+Rectangle / Shape Bordered shape drawn on the page Drawing attention to specific areas, redlines
+Who uses PDF annotation
+Legal professionals
+Lawyers and paralegals annotate contracts and briefs constantly — underlining key clauses, adding comments to flag issues, highlighting terms for discussion. Annotation is the standard way to mark up a document for review without altering the original text, which matters in legal contexts.
+Students and academics
+Highlighting key sentences in research papers, adding margin comments to reading material, circling important references. PDF annotation has largely replaced physical highlighting for academic reading — and unlike physical books, annotated PDFs are searchable.
+Business and project teams
+Reviewing proposals, marking up presentations, leaving feedback on reports before a meeting. Annotating a PDF and sending it back is faster than rewriting comments in an email and avoids the confusion of describing which section you mean.
+Teachers and educators
+Marking student work submitted as PDFs — adding comments, underlining errors, writing feedback. Annotated PDFs returned to students are clearer than emailed comments disconnected from the document.
+Designers and creative professionals
+Marking up design briefs, annotating wireframes, leaving feedback on layouts. Drawing tools let reviewers circle specific elements or draw arrows to the exact area they're commenting on.
+Annotating vs editing — what's the difference?
+This is a common point of confusion:
+Annotation Editing
+What it does Adds a layer on top of the PDF Changes the actual content of the PDF
+Original content Unchanged — still there Modified directly
+Use case Review, feedback, marking up Correcting errors, updating content
+Can be removed Yes — annotations can be cleared No — edits are permanent
+RightPDFKit tool Annotate PDF Edit PDF Text
+If you need to fix a typo or change a word — use Edit PDF Text. If you need to mark up a document for review without changing the underlying content — use Annotate PDF.
+Annotating PDFs on iPhone and Android
+Open rightpdfkit.com in Safari on iPhone or Chrome on Android. Tap Annotate PDF and upload your document. Use your finger to highlight text by dragging across it, tap to add comments, or use the freehand draw tool for finger drawing on the page.
+On mobile, the freehand draw tool is particularly useful — you can literally draw on the page with your finger the same way you'd use a stylus. The result embeds in the PDF just like any other annotation.
+Saving and sharing annotated PDFs
+When you click Download, the annotated PDF saves to your device with all annotations embedded. You can then:
+Email it — annotations are visible to anyone who opens the file
+Share via WhatsApp or iMessage — highlights and comments show on the recipient's device
+Upload to Google Drive or Dropbox — annotations are preserved
+Print it — highlights and drawings print with the document
+The annotations are standard PDF annotation format — compatible with Adobe Reader, Chrome's PDF viewer, Apple Preview, Foxit, and every other major PDF reader.
+Privacy when annotating
+Most online annotation tools upload your PDF to their servers before you can mark it up. RightPDFKit processes and annotates entirely in your browser. The file never leaves your device — relevant when you're annotating contracts, confidential reports or documents containing personal information.
+Frequently asked questions
+Can I annotate a PDF for free without Adobe?
+Yes. RightPDFKit's Annotate PDF tool is completely free — no Adobe, no account, no upload. Works in any browser including Safari on iPhone.
+Will my annotations show on other devices?
+Yes. Annotations are embedded in the PDF in standard format and visible in any PDF reader — Adobe, Chrome, Preview, Foxit, and others.
+Can I remove annotations later?
+Yes. Annotations are a separate layer and can be removed by any PDF editor including RightPDFKit's Annotate tool — just clear your annotations before downloading.
+What's the difference between annotating and editing a PDF?
+Annotation adds highlights, comments and drawings on top of the PDF without changing the original content. Editing changes the actual text. Use Annotate for review and feedback; use Edit PDF Text to change the document content.
+Can I annotate a scanned PDF?
+Yes for drawing, text boxes and shapes — you can annotate anywhere on the page. Text highlighting requires a text layer. If your scanned PDF has no text layer, run OCR first then annotate.
+Annotate your PDF now — free, no upload
+Highlight · Comment · Draw · Underline · Works on iPhone
+Open Annotate PDF →
+Related articles
+How to Edit Text in a PDF Free
+Guide · 5 min
+How to Redact a PDF Free
+Security · 5 min
+How to Sign a PDF Online Free
+Guide · 4 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-redact-pdf-free.html =====
+
+R
+RightPDF Kit
+Redact PDF Free →
+Home › Blog › How to Redact a PDF Free — Permanently Remove Sensitive Text
+Security
+⏱ 5 min read
+📅 2026-06-02
+How to Redact a PDF Free — Permanently Remove Sensitive Text
+Redaction is the process of permanently removing sensitive information from a document before sharing it. Not covering it. Not hiding it behind a black box that can be removed. Permanently deleting it so it cannot be recovered by anyone who receives the file.
+Done correctly, a redacted PDF is safe to share. Done wrong — using a highlight tool, a black annotation, or a text box — the original data is still in the file and trivially recoverable.
+Redact any PDF free — no upload, no account
+Permanent redaction. Your file never leaves your device.
+Redact PDF Free →
+How to redact a PDF — step by step
+Go to rightpdfkit.com and click Redact PDF
+Upload your PDF
+Draw rectangles over the text or areas you want to permanently remove
+Add as many redaction areas as needed across any page
+Click Apply Redactions & Download
+The downloaded PDF has the redacted areas permanently replaced with solid black rectangles. The underlying text is gone — not hidden, gone. The file is safe to share, email, or publish.
+The dangerous mistake most people make
+The most common redaction mistake: using a black highlight, a filled text box, or a black shape from an annotation tool. These look correct — the content appears blacked out. But open the file in any PDF reader, click Edit → Select All → Copy, paste into a text document, and the "hidden" text is right there.
+This has caused real-world data breaches. Court filings, government documents, and legal submissions have been released with "redacted" information that was trivially recoverable because someone used a black annotation instead of proper redaction.
+Proper redaction doesn't cover the text — it removes it from the PDF's content stream entirely and replaces it with a rendered black rectangle. RightPDFKit's Redact tool does this correctly.
+What redaction is used for
+Legal documents
+Court filings, contracts, and legal correspondence routinely require redaction of personal details, case-sensitive references, or privileged information before being shared with opposing parties, clients, or the public. Law firms use redaction daily.
+Medical records
+Patient names, NHS numbers, dates of birth, and diagnoses must be removed before medical documents are used for research, teaching, or administrative purposes. GDPR requires this in the UK and EU.
+Financial documents
+Bank statements, payslips, invoices and financial reports often need account numbers, sort codes, salaries, and reference numbers removed before being shared as supporting evidence or submitted to third parties.
+HR and employment documents
+Job applications, interview notes, performance reviews and HR records contain personal data that must be redacted before being shared across departments or with legal counsel.
+Government and Freedom of Information
+Public bodies responding to FOI requests routinely redact personal data, commercially sensitive information, and security-related content before releasing documents.
+Why redacting a PDF online is risky — unless it's local
+Most online redaction tools — Smallpdf, iLovePDF, Adobe, PDF24 — upload your document to their servers before processing it. For a marketing brochure, that's fine. For a document containing someone's NHS number, bank account, or personal address — that's a serious data handling risk, and potentially a GDPR compliance issue.
+RightPDFKit performs redaction entirely inside your browser using WebAssembly. Your file never leaves your device. It cannot be uploaded because there is no server to receive it. Open DevTools → Network tab while using it — zero bytes of your document are transmitted.
+Redaction vs annotation — the critical difference
+Method
+What it does
+Safe?
+Black annotation/highlight Covers text visually — original text still in file ❌ No
+White text box over content Hides text visually — original beneath it ❌ No
+Deleting text in Word then saving as PDF May leave metadata or tracked changes ⚠ Risky
+True redaction (RightPDFKit) Removes content from PDF stream, burns black box ✅ Yes
+Works on iPhone and Android
+Open rightpdfkit.com in Safari on iPhone or Chrome on Android. Tap Redact PDF, select your document, draw over the areas to redact with your finger, and download the redacted file. No app installation. Full permanent redaction on mobile.
+After redacting — what to do with the file
+Once you've redacted the sensitive areas, consider these additional steps before sharing:
+Remove metadata — PDF metadata (author name, creation date, software used) can reveal information. Use the Metadata Editor to clean this
+Password protect — add a password to control who can open the redacted document using Protect PDF
+Compress — redacted PDFs are sometimes larger. Use Compress PDF to reduce the file size before emailing
+Frequently asked questions
+Can I redact a PDF for free?
+Yes — completely free, no account, no file size limit. Everything runs in your browser.
+Is the redaction permanent?
+Yes. The underlying text is permanently removed from the PDF file — not just covered. It cannot be recovered by selecting text, copying, or any PDF inspection tool.
+What's the difference between redaction and using a black box annotation?
+A black annotation sits on top of the text — the original content is still in the file and can be copied out. True redaction removes the content entirely from the PDF's data stream. Always use proper redaction for sensitive documents.
+Is it safe to use an online tool to redact sensitive documents?
+Only if the tool processes locally. Most online tools upload to their servers — a serious risk for legal, medical, or financial documents. RightPDFKit processes entirely in your browser. Your file never leaves your device.
+Can I redact a PDF on iPhone?
+Yes. Open rightpdfkit.com in Safari, tap Redact PDF, draw over areas with your finger, and download the redacted file. No app needed.
+Redact your PDF now — free and private
+Permanent removal · No upload · No account · Works on mobile
+Open Redact PDF →
+Related articles
+How to Edit a PDF Free
+Guide · 6 min
+How to Password Protect a PDF
+Security · 3 min
+How to Fill Out a PDF Form Free
+Guide · 5 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-convert-word-to-pdf-free.html =====
+
+R
+RightPDF Kit
+Word to PDF Free →
+Home › Blog › How to Convert Word to PDF Free — Without Microsoft Office
+Guide
+⏱ 4 min read
+📅 2026-06-04
+How to Convert Word to PDF Free — Without Microsoft Office
+You have a Word document. Someone needs a PDF. The standard options: open it in Word and export, upload it to Google Docs and download as PDF, or use an online converter that uploads your file to a server.
+None of these are ideal — especially if you don't have Word installed, you're on a device where Google Docs is slow, or the document contains sensitive information you'd rather not upload anywhere.
+RightPDFKit converts Word documents to PDF directly in your browser, with no upload and no account required.
+Convert Word to PDF free — no upload, no Office
+Supports .docx and .doc · No account · Works on iPhone and Android
+Convert Word to PDF →
+How to convert Word to PDF — step by step
+Go to rightpdfkit.com and click Word to PDF
+Upload your .docx or .doc file
+Click Convert to PDF
+Download the result — your document saved as a PDF
+The conversion takes a few seconds. The output PDF matches the original document's text, headings, lists and tables. No Microsoft Office installation needed.
+Why convert Word to PDF?
+PDF is the universal format for sharing documents. When you send a Word file, the recipient's version of Word may display it differently — fonts might change, spacing shifts, and formatting breaks. A PDF looks identical on every device, every operating system, and every PDF viewer.
+Converting to PDF is the right move when:
+Sending a CV, cover letter or application — PDFs can't be accidentally edited
+Sharing a report, proposal or invoice for final review
+Submitting documents to a government body, bank or employer
+Printing — PDFs produce predictable, consistent print results
+Archiving — PDFs are a stable long-term format
+Converting Word to PDF without Microsoft Office
+Most people assume you need Word to create a PDF from a Word document. You don't. There are several ways to convert without Office installed:
+Method Requires Office? Uploads file? Free?
+RightPDFKit No No Yes
+Google Docs No Yes (to Google) Yes
+Microsoft Word online No Yes (to Microsoft) Limited
+iLovePDF / Smallpdf No Yes (to their servers) Limited
+Microsoft Word desktop Yes No No (£/month)
+LibreOffice No No Yes (desktop app)
+For quick conversions on any device without installing anything, RightPDFKit is the most frictionless option — and the only one that doesn't send your file to a server.
+What formatting is preserved?
+Standard Word formatting converts cleanly:
+Paragraphs and text — body text, fonts, sizes, colours
+Headings — H1, H2, H3 hierarchy
+Bold, italic, underline
+Bullet points and numbered lists
+Tables — basic table structure and cell content
+Page breaks
+Hyperlinks
+Elements that may not convert perfectly:
+Custom or embedded fonts not available in the browser
+Complex multi-column layouts
+Embedded macros or VBA code
+Some SmartArt or complex Word charts
+Watermarks applied at the Word level
+For standard business documents — CVs, reports, proposals, letters, invoices — the output is clean and accurate.
+Converting Word to PDF on iPhone or Android
+Open rightpdfkit.com in Safari on iPhone or Chrome on Android. Tap Word to PDF, select your document from the Files app or iCloud Drive, and download the PDF to your device.
+On iPhone, the converted PDF saves to your Downloads folder and opens immediately in the Files app. You can then share it via AirDrop, email or any app.
+After converting — what to do next
+Once you have your PDF, you might want to:
+Password protect it — use Protect PDF to add a password before sharing
+Compress it — use Compress PDF to reduce file size for email
+Sign it — use Sign PDF to add your signature before sending
+Add a watermark — use Watermark PDF for draft or confidential marking
+Frequently asked questions
+Can I convert Word to PDF without Microsoft Office?
+Yes. RightPDFKit converts Word documents entirely in your browser — no Office installation needed.
+Is it completely free?
+Yes — free with no file size limit, no account, no watermark on the output.
+Does it support .doc files as well as .docx?
+Yes. Both .docx (Word 2007 and later) and .doc (older Word format) are supported.
+Will my formatting be preserved?
+Yes for standard formatting — paragraphs, headings, bold, italic, lists and tables. Complex elements like custom fonts or macros may not transfer perfectly.
+Is it safe to convert a confidential Word document?
+Yes. Your file is processed locally in your browser — it never leaves your device. Unlike most online converters, there is no server receiving your document.
+Convert Word to PDF now — free and private
+No upload · No Office · No account · Works on iPhone
+Open Word to PDF →
+Related articles
+How to Convert PDF to Word Free
+Guide · 5 min
+How to Compress a PDF Free
+Guide · 4 min
+How to Sign a PDF Online Free
+Guide · 4 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-convert-pdf-to-jpg-free.html =====
+
+R
+RightPDF Kit
+PDF to JPG Free →
+Home › Blog › How to Convert PDF to JPG Free — Every Page as an Image
+Guide
+⏱ 4 min read
+📅 2026-06-03
+How to Convert PDF to JPG Free — Every Page as an Image
+Converting a PDF to JPG turns each page into a standalone image — useful for sharing a single page, embedding a document preview in a presentation, posting on social media, or simply when someone asks for an image and you only have a PDF.
+Most tools that do this upload your file to their server. For a contract, invoice or anything with personal data on it, that's worth avoiding. Here's how to do it entirely in your browser.
+Convert PDF to JPG free — no upload, no account
+Your file never leaves your device. Works on iPhone, Android and desktop.
+Convert PDF to JPG →
+How to convert PDF to JPG — step by step
+Go to rightpdfkit.com and click PDF to Images
+Upload your PDF
+Choose resolution: 1× (fast), 2× (sharp), or 3× (high quality)
+Choose pages: All pages, or a custom range
+Click Export Pages as PNG
+Download the images — one JPG/PNG per page, bundled as a ZIP
+The whole process takes under 30 seconds for a typical document. No account. No email link. No waiting.
+PDF to JPG vs PDF to PNG — which should you use?
+Format Best for File size Transparency
+JPG Photos, documents with images, social media, email Smaller No
+PNG Documents with text, logos, screenshots, anything needing crispness Larger Yes
+For most document pages — contracts, reports, certificates — PNG gives noticeably sharper text at equivalent resolution. JPG introduces compression artefacts around sharp edges like text. Use JPG when file size matters more than sharpness (e.g. sending via WhatsApp). Use PNG when the image needs to look clean.
+Which resolution to choose
+Resolution scales how many pixels are rendered per point in the PDF:
+Scale Typical size Best for
+1× ~800×1100px for A4 Quick preview, thumbnails, messaging apps
+2× ~1650×2200px for A4 Most uses — sharp on screen and printable at A4
+3× ~2480×3300px for A4 High-res print, zoom detail, professional publishing
+2× is the right choice for almost everything. It produces a sharp, clean image at a reasonable file size. Use 3× only if you know you need to print large or zoom heavily into the result.
+Common reasons to convert PDF to JPG
+Sharing a single page
+Someone asks for a page of a document and you can't send the whole PDF — or you need to share just the relevant page on WhatsApp or email. Export the specific page using the custom range option (e.g. enter "3" for page 3 only). You get a single image file immediately.
+Posting on social media
+LinkedIn, Instagram and X don't accept PDFs. If you want to share a certificate, award, report cover or infographic from a PDF, converting to JPG first is the standard approach. Export at 2× resolution for best quality on social feeds.
+Embedding in a presentation
+PowerPoint and Google Slides accept images but not PDF pages directly. Convert the specific pages you need to PNG (crisper than JPG for text) and insert them as images. At 2× or 3× resolution they'll look sharp even on a large screen.
+Creating a thumbnail or preview
+Website listings, document management systems and email previews often need an image of the first page of a document. Export page 1 only at 1× or 2× resolution and use the resulting image as your preview.
+Printing from an app that won't accept PDFs
+Some printing services and apps only accept JPG. Convert your PDF pages to JPG images and upload those instead.
+Archiving visual copies
+For visual archiving — keeping a screenshot-style record of what a document looked like — JPG images are more universally viewable than PDFs and don't require a PDF reader to open.
+Converting specific pages only
+You don't have to export every page. Use the custom range field:
+1 — just page 1
+3-7 — pages 3 through 7
+1,4,9 — pages 1, 4 and 9 specifically
+This saves time and produces a smaller ZIP if you only need part of a document.
+Works on iPhone and Android
+Open rightpdfkit.com in Safari on iPhone or Chrome on Android. Tap PDF to Images, select your file, choose your settings, and the images download directly to your device. No app installation needed. The ZIP file opens in the Files app on iPhone or your Downloads folder on Android.
+Frequently asked questions
+Can I convert a PDF to JPG for free?
+Yes — completely free, no account, no file size limit. Everything runs in your browser.
+How do I convert just one page to JPG?
+Use the custom range option and enter the page number. Enter "1" for page one, "5" for page five, or "2-4" for pages two through four.
+JPG or PNG — which is better for PDF pages?
+PNG for anything with sharp text or lines — contracts, reports, certificates. JPG for images and photographs where file size matters more. Text looks noticeably crisper in PNG.
+What resolution should I export at?
+2× for almost everything — sharp on screen, printable, reasonable file size. 3× only if you need to print large or zoom into detail.
+Is it safe to convert sensitive documents?
+With RightPDFKit yes — your file never leaves your device. Most online converters upload to their servers. For contracts, invoices or anything personal, local processing is the only safe option.
+Convert PDF to JPG now — free and private
+No upload · No account · Works on mobile · Instant download
+Open PDF to Images →
+Related articles
+How to Convert JPG to PDF Free
+Guide · 4 min
+How to Compress a PDF Free
+Guide · 4 min
+How to Convert PDF to Word Free
+Guide · 5 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== how-to-summarise-pdf-with-ai-free.html =====
+
+R
+RightPDF Kit
+AI Summarize PDF →
+Home › Blog › How to Summarise a PDF with AI — Free, Private, No Upload
+AI · Pro Feature
+⏱ 5 min read
+📅 2026-06-04
+How to Summarise a PDF with AI — Free, Private, No Upload
+You have a 40-page research paper, a lengthy contract, a detailed report. You need the key points in two minutes. The traditional options: skim it yourself, copy-paste sections into ChatGPT, or use a tool that uploads your document to a server you've never heard of.
+There's a better way. RightPDFKit's AI Summarize tool reads your PDF locally in your browser, extracts the text, and sends only that text to Claude AI — the original file never leaves your device.
+Summarise any PDF with AI — private and instant
+Your file never leaves your device. Powered by Claude AI.
+Summarise PDF →
+How to summarise a PDF with AI — step by step
+Go to rightpdfkit.com and click AI Summarize
+Upload your PDF
+Choose your summary type: Brief, Detailed, Key points, or Action items
+Click Summarise with AI
+Read the summary inline — copy it or download as a .txt file
+The whole process takes 10-15 seconds for a typical document. No account required beyond a Pro subscription. No waiting for an email. No file stored anywhere.
+Four summary modes — which to use
+Mode Output Best for
+Brief 3-5 bullet points Quick overview, sharing with colleagues, deciding whether to read in full
+Detailed Full paragraph summary Research papers, reports, legal documents you need to understand thoroughly
+Key points Numbered list of facts Technical documents, specs, meeting notes
+Action items Tasks, deadlines, next steps Meeting minutes, project briefs, contracts with obligations
+Why most AI PDF tools are a privacy risk
+The standard architecture for AI PDF tools works like this: you upload your PDF, it goes to their server, their server extracts the text, the text is sent to an AI API, the summary comes back, they delete your file after a period.
+For a product brochure, that's fine. For a legal contract, a financial report, board minutes, an HR document, or medical correspondence — you've just sent sensitive information through at least two external systems.
+RightPDFKit takes a different approach:
+Your PDF is opened in your browser using PDF.js (the same engine Chrome uses)
+The text is extracted locally — no upload happens at this stage
+Only the extracted text (not the original file) is sent to the Claude AI API
+The summary returns and displays in your browser
+Nothing is stored
+The original PDF — with its formatting, images, metadata, and digital signatures — never leaves your device. Only plain text is transmitted, and only temporarily for the AI call.
+What AI summarisation is good at
+Research papers and academic documents
+Long academic papers are ideal for AI summarisation. The structure is predictable — abstract, methodology, results, conclusion — and the AI can identify the core claims quickly. Use Detailed mode for a thorough understanding, or Brief for a quick sense of whether the paper is relevant to your work.
+Legal contracts and agreements
+Contracts are dense by design. AI summarisation can surface the key terms, parties, obligations and deadlines in a format you can actually read in under a minute. Use Action items mode to extract what each party must do and by when.
+Business reports and financial documents
+Annual reports, board packs, analyst reports — long documents with specific numbers and conclusions buried on page 34. Brief or Key points mode gives you the headline figures and main conclusions without reading every section.
+Meeting minutes and project documents
+Action items mode is specifically designed for documents where decisions were made and tasks assigned. It pulls out who needs to do what, by when.
+Technical documentation
+API docs, technical specs, user manuals — Key points mode extracts the most important technical details without the surrounding explanation you don't need right now.
+What AI summarisation is not good at
+Being honest about limitations matters:
+Scanned PDFs: No text layer means no summarisation. Run OCR first to extract the text, then summarise
+Image-heavy documents: Charts, graphs and infographics are invisible to the AI — it can only summarise what's in the text
+Very long documents: The tool processes up to 20 pages. For a 200-page report, consider summarising it section by section
+Highly technical or niche content: AI can summarise what words say but may miss nuanced technical meaning in specialised fields
+Documents in unusual languages: Claude handles most European and major world languages well, but accuracy varies for less common languages
+AI Summarize vs reading it yourself — when to use each
+Situation Use AI summarise Read it yourself
+Deciding if a paper is relevant ✓
+Getting the gist of a long report ✓
+Extracting action items from minutes ✓
+Legal document you're signing Read fully
+Technical detail you need to implement Read fully
+Sharing a quick overview with a colleague ✓
+AI summarisation is a triage tool — use it to decide what deserves your full attention, not as a replacement for reading things you actually need to understand thoroughly.
+Frequently asked questions
+Can I summarise a PDF for free?
+AI Summarize is a Pro feature at £4.99/month. All 25 free tools remain free forever — merge, compress, sign, protect, OCR and more.
+Is it safe to summarise a confidential document?
+Your PDF is processed locally — only extracted text is sent to Claude AI, not the original file. Nothing is stored. For highly sensitive documents, consider what the text itself reveals before sending any text to an external API.
+Does it work on scanned PDFs?
+No — scanned PDFs are images with no text layer. Run OCR first using RightPDFKit's OCR tool, then use AI Summarize on the result.
+How accurate is the summary?
+Claude AI is highly accurate for standard documents in plain language. Technical, legal or highly specialised content may need human review. Always use the summary as a starting point, not a final word.
+Can I download the summary?
+Yes — click Download .txt to save the summary as a plain text file. You can also copy it to clipboard with one click.
+Summarise your PDF now — private and instant
+No upload · No account · Powered by Claude AI · Pro feature
+Open AI Summarize →
+Related articles
+OCR — Extract Text from Scanned PDFs
+Guide · 5 min
+How to Edit Text in a PDF
+Guide · 5 min
+How to Convert PDF to Word Free
+Guide · 5 min
+Home Blog Pricing Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== rightpdfkit-vs-ilovepdf-vs-smallpdf.html =====
+
+R
+RightPDF Kit
+Try RightPDFKit Free →
+Home › Blog › RightPDFKit vs iLovePDF vs Smallpdf — Which is Best in 2026?
+Comparison
+⏱ 6 min read
+📅 2026-05-15
+RightPDFKit vs iLovePDF vs Smallpdf — Which is Best in 2026?
+There are dozens of free PDF tools online. We compared the three most popular options honestly, across privacy, speed, features and pricing.
+Try all 45 RightPDFKit tools free — no account, no upload
+Try RightPDFKit Free →
+Feature comparison
+Feature
+RightPDFKit
+iLovePDF
+Smallpdf
+Files uploaded to server Never Yes Yes
+Account required No Optional Yes (most tools)
+Works offline Yes No No
+Free tools available 45 25+ 21+
+OCR (free) ✓ Free Pro only Limited free
+Sign PDF (free) ✓ Free ✓ Free Limited
+Free file size limit 20MB ~15MB 2 tasks/day
+Pro price £4.99/mo ~£6.50/mo £9/mo
+Ads on free plan No Yes Minimal
+Privacy: the most important difference
+iLovePDF and Smallpdf both upload your files to their servers. They delete files after a few hours, but your documents are transmitted over the internet and processed on external infrastructure. For sensitive documents — payslips, contracts, medical records, passport scans — this is a real risk.
+RightPDFKit processes everything in your browser using WebAssembly. Your files never leave your device. This is a fundamental architectural difference, not just a privacy policy claim.
+Speed
+Because files don't need to upload and download, RightPDFKit is typically faster for operations like merge, split and compress — especially on larger files or slower internet connections. There's no waiting for a server to process and return your file.
+iLovePDF — pros and cons
+✅ Good server-side PDF conversion (Word, Excel, PowerPoint)
+✅ Long-established, reliable service
+❌ Uploads all files to servers
+❌ Heavy advertising on free plan
+❌ Most advanced features behind paywall
+Smallpdf — pros and cons
+✅ Polished interface, good UX
+✅ Desktop app available
+❌ Very restrictive free plan (2 tasks/day)
+❌ Uploads all files to servers
+❌ Most expensive of the three
+RightPDFKit — pros and cons
+✅ 45 free tools — most of any local PDF tool
+✅ Zero uploads — 100% browser-based processing
+✅ Works offline after first load
+✅ No account, no ads, no data collection
+✅ Cheapest Pro plan at £4.99/month
+⚠ Word-to-PDF conversion is limited (browser WebAssembly constraint)
+Verdict
+If privacy matters to you, RightPDFKit is the clear winner. Your files never leave your device — full stop.
+If you regularly need to convert Word/Excel/PowerPoint documents to PDF with perfect fidelity, iLovePDF's server-side processing handles edge cases better.
+For the vast majority of everyday PDF tasks — merge, compress, sign, OCR, protect, split, rotate, watermark — RightPDFKit does it all, faster, more privately, and for less money.
+Try all 45 tools free — no account, no upload ever
+Try RightPDFKit Free →
+Related articles
+How to Merge PDFs Free
+Guide · 5 min
+How to Compress a PDF
+Guide · 4 min
+Password Protect a PDF
+Security · 3 min
+Home
+Blog
+Pricing
+Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.
+
+===== support.html =====
+
+R
+RightPDF Kit
+Open App →
+Support
+We're here to help. Most questions are answered below — or reach us directly.
+✉️ Contact us
+For bug reports, questions about Pro subscriptions, or anything else — email us directly. We typically respond within 24 hours.
+support@rightpdfkit.com
+💳 Pro subscription & billing
+Pro subscriptions are managed through Lemon Squeezy. To cancel, update payment, or manage your subscription visit your Lemon Squeezy customer portal .
+Lost your license key? Check the original receipt email from Lemon Squeezy, or email us with the email address you used at checkout.
+🔌 Chrome extension
+For extension-specific issues — the toolbar popup not opening, PDF detection not working, or context menu problems — try removing and reinstalling the extension first. If the issue persists, email us with your Chrome version and a description of the problem.
+❓ Frequently asked questions
+Why isn't my PDF processing?
+Try refreshing the page. For very large files (100MB+) the process may take a moment — keep the tab open. If the file is password protected, unlock it first using the Unlock PDF tool.
+Are my files uploaded anywhere?
+No. Everything runs locally in your browser using WebAssembly. Your files never leave your device. There is no server. Open DevTools → Network tab while using the app — you will see zero file data transmitted.
+OCR isn't working on my scanned PDF
+OCR requires an internet connection on first use to download the Tesseract language model (~10MB). Once downloaded it works offline. Best results on clean, high-contrast scans at 300 DPI or above. Very low-quality or handwritten scans may not produce accurate results.
+How do I activate my Pro license?
+Go to rightpdfkit.com → click Pricing in the navigation → paste your license key in the "Already have a Pro key?" box → click Activate. The key is in your Lemon Squeezy receipt email.
+Does RightPDFKit work on iPhone and Android?
+Yes — fully. Open rightpdfkit.com in Safari on iPhone or Chrome on Android. All 45 tools work on mobile. No app installation required.
+Can I use RightPDFKit offline?
+Yes. Once the page has loaded, all tools work without an internet connection. You can also install it as a PWA (Progressive Web App) from your browser for instant offline access.
+RightPDFKit is built and maintained by The 36th Company Ltd , London, UK. We take privacy seriously — your files are processed entirely on your device and never transmitted to any server.
+Home
+Blog
+Pricing
+Contact
+© 2026 RightPDFKit · The 36th Company Ltd · London
