@@ -1,0 +1,19 @@
+# RightPDFKit
+
+> RightPDFKit is a free suite of 67 PDF tools: merge, compress, sign, OCR, AI summarise, edit text, PDF to Word and Markdown to PDF. Files never leave your device, and there is no account.
+
+## Tools and guides
+
+- [Home](https://rightpdfkit.com/): all the free PDF tools
+- [Edit a PDF for free](https://rightpdfkit.com/how-to-edit-pdf-free.html): how to edit PDF pages in the browser
+- [Edit text in a PDF](https://rightpdfkit.com/how-to-edit-text-in-pdf-free.html)
+- [Annotate a PDF](https://rightpdfkit.com/how-to-annotate-pdf-free.html)
+- [Redact a PDF](https://rightpdfkit.com/how-to-redact-pdf-free.html)
+- [Convert Word to PDF](https://rightpdfkit.com/how-to-convert-word-to-pdf-free.html)
+- [Convert PDF to JPG](https://rightpdfkit.com/how-to-convert-pdf-to-jpg-free.html)
+- [Summarise a PDF with AI](https://rightpdfkit.com/how-to-summarise-pdf-with-ai-free.html)
+- [Best free PDF editor](https://rightpdfkit.com/best-free-pdf-editor.html)
+- [RightPDFKit vs iLovePDF vs Smallpdf](https://rightpdfkit.com/rightpdfkit-vs-ilovepdf-vs-smallpdf.html)
+- [67 things you can do with a PDF](https://rightpdfkit.com/67-things-you-can-do-with-a-pdf-free.html)
+- [Blog](https://rightpdfkit.com/blog/): guides on compressing, watermarking, page numbers, passwords and forms
+- [Support](https://rightpdfkit.com/support.html)
