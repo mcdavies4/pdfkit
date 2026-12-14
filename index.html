@@ -2144,6 +2144,7 @@ if(typeof window.trackEvent==='undefined') window.trackEvent=function(){};
   <div class="nav" data-t="images"><span class="nav-label" onclick="nav('images')"><span class="ni">📷</span>PDF to Images</span></div>
   <div class="nav" data-t="pdftocsv"><span class="nav-label" onclick="nav('pdftocsv')"><span class="ni">⊟</span>PDF to CSV</span></div>
   <div class="nav" data-t="preview"><span class="nav-label" onclick="nav('preview')"><span class="ni">◻</span>Preview</span></div>
+<div class="nav" data-t="shopifycsv"><span class="nav-label" onclick="nav('shopifycsv')"><span class="ni">🛍</span>Shopify CSV Checker</span></div>
   <div class="nav" data-t="info"><span class="nav-label" onclick="nav('info')"><span class="ni">◉</span>PDF Info</span></div>
   <div class="nav" data-t="blankpage"><span class="nav-label" onclick="nav('blankpage')"><span class="ni">□</span>Blank Page</span></div>
   <div class="nav" data-t="resize"><span class="nav-label" onclick="nav('resize')"><span class="ni">⊟</span>Resize</span></div>
@@ -2598,6 +2599,28 @@ if(typeof window.trackEvent==='undefined') window.trackEvent=function(){};
     </div>
   </div>
 </div>
+<div class="tool-section">
+  <div class="tool-section-label">For online sellers</div>
+  <div class="tool-grid">
+    <div class="tool-card" onclick="nav('shopifycsv')" data-t="shopifycsv">
+      <span class="tc-icon">🛍</span>
+      <span class="tc-name">Shopify CSV Checker</span>
+      <span class="tc-hint">Check a product import before you upload</span>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+<div class="panel" id="panel-shopifycsv">
+  <div class="ph"><h2>🛍 Shopify CSV Checker</h2><p>Check a Shopify product CSV before you import it. See what will fail, and what will quietly change your store: blank cells that erase data, variants that get deleted and image links that won't load.</p></div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:6px">
+    <ul style="margin:0 0 14px;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.7">
+      <li>Finds rows Shopify will reject or skip, with the reason</li>
+      <li>Shows exactly which values an overwrite would erase (add your store export)</li>
+      <li>Downloads a safer, cleaned-up CSV</li>
+      <li>Runs in your browser. Your file is never uploaded</li>
+    </ul>
+    <a href="/shopify-csv-checker" class="btn btn-p btn-blk" style="display:block;text-align:center;text-decoration:none">Open Shopify CSV Checker →</a>
   </div>
 </div>
 <div class="panel" id="panel-merge">
