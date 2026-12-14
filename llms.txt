@@ -15,5 +15,6 @@
 - [Best free PDF editor](https://rightpdfkit.com/best-free-pdf-editor.html)
 - [RightPDFKit vs iLovePDF vs Smallpdf](https://rightpdfkit.com/rightpdfkit-vs-ilovepdf-vs-smallpdf.html)
 - [67 things you can do with a PDF](https://rightpdfkit.com/67-things-you-can-do-with-a-pdf-free.html)
+- [Shopify CSV import checker](https://rightpdfkit.com/shopify-csv-checker): free in-browser check of a Shopify product CSV, including blank cells that overwrite data, deleted variants and image links that fail
 - [Blog](https://rightpdfkit.com/blog/): guides on compressing, watermarking, page numbers, passwords and forms
 - [Support](https://rightpdfkit.com/support.html)

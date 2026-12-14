@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify CSV Import Checker — Catch Silent Failures Free | RightPDFKit</title>
+<meta name="description" content="Free Shopify product CSV checker. See what your import will really do before you upload: blank cells that wipe data, variants that get deleted, images that never appear. Runs in your browser, no upload.">
+<meta name="keywords" content="shopify csv checker, shopify csv import errors, shopify product csv validator, shopify import overwrite blank, shopify csv import images not showing, options are not unique shopify, shopify csv import failed">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://rightpdfkit.com/shopify-csv-checker">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shopify CSV Import Checker — Catch Silent Failures Before You Import">
+<meta property="og:description" content="See what your Shopify product import will really do to your store. Free, in your browser, nothing uploaded.">
+<meta property="og:url" content="https://rightpdfkit.com/shopify-csv-checker">
+<meta property="og:image" content="https://rightpdfkit.com/og-image.png">
+<meta property="og:site_name" content="RightPDFKit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shopify CSV Import Checker — Catch Silent Failures Before You Import">
+<meta name="twitter:description" content="See what your Shopify product import will really do to your store. Free, in your browser, nothing uploaded.">
+<meta name="twitter:image" content="https://rightpdfkit.com/og-image.png">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Shopify CSV Import Checker","url":"https://rightpdfkit.com/shopify-csv-checker","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"description":"Checks a Shopify product CSV in the browser and simulates the import: blank cells that overwrite existing data, deleted variants, rows Shopify ignores and image links that won't load.","publisher":{"@type":"Organization","name":"RightPDFKit","url":"https://rightpdfkit.com"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why did my Shopify CSV import delete my product data?","acceptedAnswer":{"@type":"Answer","text":"When you tick 'Overwrite products with matching handles', any non-required column that is in your file but left blank overwrites the existing value with a blank. Columns you leave out of the file are left unchanged. Remove columns you don't mean to change before importing."}},
+{"@type":"Question","name":"Why were my variants deleted after a CSV import?","acceptedAnswer":{"@type":"Answer","text":"Variant columns such as SKU, price and weight depend on the Option1 name and Option1 value columns. If those option columns are missing, Shopify creates a default variant and deletes the existing ones. Changing option values also deletes and recreates variant IDs."}},
+{"@type":"Question","name":"What does 'Validation failed: options are not unique' mean?","acceptedAnswer":{"@type":"Answer","text":"Two rows for the same product have the same combination of option values, for example two Medium / Black rows, or the same handle appears again later in the file. Make every variant's option combination unique and keep each product's rows together."}},
+{"@type":"Question","name":"Why are my images missing after a Shopify CSV import?","acceptedAnswer":{"@type":"Answer","text":"Shopify downloads images from the URLs in your file. Links that are not public, share pages from Google Drive or Dropbox, links that expire, and very large images can fail. Use direct, public https links to the image file itself."}},
+{"@type":"Question","name":"Is my CSV uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The checker reads your file inside your browser. Nothing is sent to a server."}}
+]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PER4WEF26K"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PER4WEF26K');</script>
+<style>
+:root{--bg:#0D0D1A;--surface:#13131F;--surface2:#1A1A2A;--line:rgba(255,255,255,0.08);--text:#F0EFFF;--muted:rgba(240,239,255,0.62);--faint:rgba(240,239,255,0.38);--accent:#E8450A;--red:#FF5A5F;--amber:#F5A623;--green:#2ECC71;--blue:#5AA9FF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);font-weight:800}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:#fff;font-style:normal;font-weight:900}
+.logo b{color:var(--accent)}
+.hdr a.cta{font-size:13px;font-weight:700;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+.eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:rgba(232,69,10,.1);border:1px solid rgba(232,69,10,.28);border-radius:20px;padding:3px 10px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:14px 0 10px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:16px;max-width:720px;margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.drops{grid-template-columns:1fr}}
+.drop{position:relative;border:1.5px dashed rgba(255,255,255,.18);border-radius:12px;padding:20px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;min-height:128px;display:flex;flex-direction:column;justify-content:center}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(232,69,10,.05)}
+.drop.has{border-style:solid;border-color:rgba(46,204,113,.5)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop strong{display:block;font-size:15px}
+.drop span{font-size:12.5px;color:var(--muted)}
+.drop .fn{margin-top:6px;font-size:12.5px;color:var(--green);word-break:break-all}
+.tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:16px 0 4px;align-items:center}
+.opts label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.opts input{margin-top:3px;accent-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:disabled{opacity:.45;cursor:not-allowed}
+.btn-g{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn-g:hover{border-color:rgba(255,255,255,.25)}
+.small{font-size:12.5px;color:var(--faint)}
+#out{margin-top:22px;display:none}
+.verdict{border-radius:14px;padding:18px 18px 16px;border:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.verdict .dot{flex:0 0 14px;height:14px;border-radius:50%;margin-top:6px}
+.verdict h2{margin:0 0 4px;font-size:20px}
+.verdict p{margin:0;color:var(--muted);font-size:14.5px}
+.v-fail{background:rgba(255,90,95,.08);border-color:rgba(255,90,95,.35)} .v-fail .dot{background:var(--red)}
+.v-silent{background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.35)} .v-silent .dot{background:var(--amber)}
+.v-warn{background:rgba(90,169,255,.07);border-color:rgba(90,169,255,.3)} .v-warn .dot{background:var(--blue)}
+.v-ok{background:rgba(46,204,113,.08);border-color:rgba(46,204,113,.35)} .v-ok .dot{background:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.sec{margin-top:18px}
+.sec h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.pill{font-size:11px;font-weight:800;border-radius:20px;padding:2px 8px}
+.p-fail{background:rgba(255,90,95,.15);color:var(--red)} .p-silent{background:rgba(245,166,35,.15);color:var(--amber)} .p-warn{background:rgba(90,169,255,.14);color:var(--blue)}
+details.issue{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+details.issue summary{cursor:pointer;list-style:none;padding:13px 14px;display:flex;gap:10px;align-items:flex-start}
+details.issue summary::-webkit-details-marker{display:none}
+details.issue summary .cnt{margin-left:auto;flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+details.issue summary .t{font-weight:700;font-size:14.5px}
+details.issue .body{padding:0 14px 14px;font-size:13.5px;color:var(--muted)}
+details.issue .fix{color:var(--text);margin:6px 0 10px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top;word-break:break-word}
+.tbl th{white-space:nowrap;color:var(--faint);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.tbl td.v{color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.tblwrap{max-height:320px;overflow:auto;border-radius:8px}
+.more{font-size:12px;color:var(--faint);margin-top:6px}
+.fixbox{margin-top:22px}
+.fixbox h3{margin:0 0 6px;font-size:16px}
+.fixbox .opts{margin-top:8px}
+.content{margin-top:48px}
+.content h2{font-size:24px;margin:34px 0 10px;letter-spacing:-.01em}
+.content h3{font-size:17px;margin:22px 0 6px}
+.content p,.content li{color:var(--muted);font-size:15.5px}
+.content strong{color:var(--text)}
+.content details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.content summary{cursor:pointer;font-weight:700;color:var(--text)}
+.ftr{border-top:1px solid var(--line);padding:22px 16px;text-align:center;font-size:12.5px;color:var(--faint)}
+.ftr a{color:var(--muted);margin:0 8px;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222236;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9}
+.err{color:var(--red);font-size:13.5px;margin-top:10px;display:none}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a class="logo" href="https://rightpdfkit.com"><i>R</i><span>RightPDF<b>Kit</b></span></a>
+  <a class="cta" href="https://rightpdfkit.com">67 free PDF tools →</a>
+</header>
+
+<main class="wrap">
+  <span class="eyebrow">Free tool · Shopify</span>
+  <h1>Shopify CSV Import Checker</h1>
+  <p class="lead">See what your product import will <strong>really</strong> do before you upload it. Most CSV checkers stop at "valid". This one also catches the files that import "successfully" and still break your store: blank cells that wipe data, variants that get deleted, rows Shopify quietly ignores and images that never appear.</p>
+
+  <section class="card" aria-label="Checker">
+    <div class="drops">
+      <label class="drop" id="dropA">
+        <input type="file" id="fileA" accept=".csv,text/csv">
+        <div class="tag">Required</div>
+        <strong>Your import CSV</strong>
+        <span>The file you're about to import (supplier file, edited export…)</span>
+        <div class="fn" id="fnA"></div>
+      </label>
+      <label class="drop" id="dropB">
+        <input type="file" id="fileB" accept=".csv,text/csv">
+        <div class="tag">Optional · recommended</div>
+        <strong>Your current store export</strong>
+        <span>Products → Export → All products. Lets the checker show exactly what would be erased.</span>
+        <div class="fn" id="fnB"></div>
+      </label>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="optOverwrite" checked><span>I'll tick <strong>"Overwrite products with matching handles"</strong> when importing</span></label>
+    </div>
+    <div class="row">
+      <button class="btn btn-p" id="runBtn" disabled>Check my CSV</button>
+      <button class="btn btn-g" id="sampleBtn" type="button">Try a sample file</button>
+    </div>
+    <div class="err" id="errBox"></div>
+    <p class="small" style="margin:12px 0 0">🔒 Your files are read inside your browser. Nothing is uploaded.</p>
+  </section>
+
+  <section id="out" aria-live="polite">
+    <div class="verdict" id="verdict"><div class="dot"></div><div><h2 id="vTitle"></h2><p id="vText"></p></div></div>
+    <div class="stats" id="stats"></div>
+    <div id="issues"></div>
+    <div class="card fixbox" id="fixbox">
+      <h3>Download a safer file</h3>
+      <p class="small" style="margin:0">Applies only the fixes you tick. Your original file is not changed.</p>
+      <div class="opts" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label><input type="checkbox" id="fxEmptyCols" checked><span>Remove columns that are completely empty (so they can't wipe existing values)</span></label>
+        <label><input type="checkbox" id="fxHeaders" checked><span>Trim spaces from column names and straighten curly quotes at cell edges</span></label>
+        <label><input type="checkbox" id="fxGroup" checked><span>Put each product's rows back together (undoes sorting by another column)</span></label>
+        <label id="fxFillWrap"><input type="checkbox" id="fxFill"><span>Fill blank cells with the value from my store export (stops blanks overwriting data)</span></label>
+      </div>
+      <div class="row">
+        <button class="btn btn-p" id="dlFixed">Download fixed CSV</button>
+        <button class="btn btn-g" id="dlReport">Download issue report</button>
+      </div>
+    </div>
+  </section>
+
+  <article class="content">
+    <h2>What this checker looks for</h2>
+    <p>Shopify's importer has two kinds of problem. The first kind stops the import or skips rows, and Shopify at least tells you. The second kind is worse: the import reports success, but your store is now different from what you expected. This tool simulates the import against Shopify's published rules and flags both.</p>
+
+    <h3>1. Blank cells that erase your data</h3>
+    <p>With <strong>Overwrite products with matching handles</strong> ticked, Shopify replaces existing values with what's in your file. A non-required column that's present but blank overwrites the existing value with a blank, while a column you leave out entirely is left alone (<a href="https://help.shopify.com/en/manual/products/import-export/import-products" rel="noopener">Shopify Help</a>). A supplier file with an empty <em>Vendor</em>, <em>Tags</em>, <em>Compare-at price</em> or <em>Description</em> column can quietly strip that data from every matching product. Tags drive automated collections, so products can also vanish from collections.</p>
+
+    <h3>2. Variants that get deleted or recreated</h3>
+    <p>SKU, price, weight and the other variant columns depend on <em>Option1 name</em> and <em>Option1 value</em>. If your file has variant columns but no option columns, Shopify creates a default variant and deletes the existing ones. Changing an option value also deletes and recreates variant IDs, which can break apps, reviews and links that point at a variant.</p>
+
+    <h3>3. Rows Shopify ignores</h3>
+    <p>A row with a handle but no title on its first line is ignored ("did not contain product data"). The same handle appearing in two separate places in the file is ignored too, which often happens after sorting a sheet by price or SKU in Excel. With overwrite <em>off</em>, every row for a product that already exists is skipped.</p>
+
+    <h3>4. Images that never show up</h3>
+    <p>Shopify downloads each image from the URL in your file after the import starts. Google Drive and Dropbox share pages, links with expiring tokens, local file paths and images over 25 megapixels fail. Image alt text or position without an image URL causes the "Src cannot be blank" error.</p>
+
+    <h3>5. Spreadsheet damage</h3>
+    <p>Excel turns long barcodes into scientific notation (5.01E+12) and SKUs like 1-3 into dates. It also adds currency symbols to prices. Curly quotes cause "Missing or stray quote" errors. And weights typed in kilograms into a grams column ship at a thousandth of their real weight.</p>
+
+    <h2>How to use it</h2>
+    <ol>
+      <li>Export your current products from Shopify (<strong>Products → Export → All products → CSV for Excel, Numbers or other spreadsheet programs</strong>).</li>
+      <li>Drop the file you're about to import in the first box, and your export in the second.</li>
+      <li>Tick or untick the overwrite option to match what you'll do in Shopify, then click <strong>Check my CSV</strong>.</li>
+      <li>Fix the red items, review the amber ones, then download the safer file if you want the automatic fixes.</li>
+      <li>Always import a test with one or two products first. Shopify has no undo for product imports.</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <details><summary>Why did my Shopify CSV import delete my product data?</summary><p>With "Overwrite products with matching handles" ticked, any non-required column that's in your file but blank overwrites the existing value with a blank. Columns you leave out of the file are left unchanged. Delete the columns you don't mean to change before importing, or use the "Remove completely empty columns" fix above.</p></details>
+    <details><summary>Why were my variants deleted after a CSV import?</summary><p>Variant columns depend on the Option1 name and Option1 value columns. If they're missing, Shopify creates a default variant and deletes the existing ones. Changing option values also recreates variant IDs.</p></details>
+    <details><summary>What does "Validation failed: options are not unique" mean?</summary><p>Two rows for the same product have the same combination of option values (two Medium / Black rows, for example), or the same handle appears again later in the file. Every variant needs a unique combination and each product's rows should sit together.</p></details>
+    <details><summary>Why are my images missing after a Shopify CSV import?</summary><p>Shopify fetches each image from its URL. Links that aren't public, Google Drive or Dropbox share pages, expiring links and very large images fail. Use direct, public https links to the image file itself.</p></details>
+    <details><summary>Does it work with the old and new Shopify CSV formats?</summary><p>Yes. It recognises both the older headers (Handle, Body (HTML), Variant SKU, Image Src) and the newer ones (URL handle, Description, SKU, Product image URL).</p></details>
+    <details><summary>Is my CSV uploaded anywhere?</summary><p>No. The checker runs entirely in your browser. Your product data never leaves your device.</p></details>
+
+    <p class="small" style="margin-top:26px">Not affiliated with Shopify. Rules are based on Shopify's help center pages on <a href="https://help.shopify.com/en/manual/products/import-export/using-csv" rel="noopener">product CSV files</a> and <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues" rel="noopener">common import problems</a>. Shopify can change its importer at any time, so test with a small file first.</p>
+    <p style="margin-top:22px">Working with supplier price lists as PDFs? <a href="https://rightpdfkit.com">RightPDFKit</a> converts PDF tables to Excel or CSV in your browser, free.</p>
+  </article>
+</main>
+
+<footer class="ftr">
+  <div style="margin-bottom:8px"><a href="https://rightpdfkit.com">PDF tools</a><a href="https://rightpdfkit.com/blog/">Blog</a><a href="mailto:support@rightpdfkit.com">Contact</a></div>
+  <div>© 2026 RightPDFKit · The 36th Company Ltd · London · Your files never leave your device.</div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- CSV parsing ---------- */
+function detectDelim(text){
+  const first=text.slice(0,text.indexOf('\n')>0?text.indexOf('\n'):text.length);
+  const c={',':0,';':0,'\t':0};let q=false;
+  for(const ch of first){if(ch==='"')q=!q;else if(!q&&ch in c)c[ch]++;}
+  return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||',';
+}
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  const d=detectDelim(text);const rows=[];let row=[],f='',q=false,i=0;const n=text.length;
+  let strayQuoteRows=[];
+  while(i<n){const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){f+='"';i+=2;continue;} q=false;i++;continue;} f+=ch;i++;continue;}
+    if(ch==='"'){ if(f===''){q=true;} else {f+=ch; strayQuoteRows.push(rows.length+1);} i++;continue;}
+    if(ch===d){row.push(f);f='';i++;continue;}
+    if(ch==='\r'){i++;continue;}
+    if(ch==='\n'){row.push(f);rows.push(row);row=[];f='';i++;continue;}
+    f+=ch;i++;
+  }
+  if(q) strayQuoteRows.push(rows.length+1);
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  while(rows.length&&rows[rows.length-1].every(x=>x===''))rows.pop();
+  return {rows,delim:d,strayQuoteRows:[...new Set(strayQuoteRows)]};
+}
+function toCSV(rows){
+  return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)||/^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\n')+'\n';
+}
+
+/* ---------- Column model ---------- */
+const COLS={
+ handle:{h:['handle','url handle'],label:'Handle'},
+ title:{h:['title'],label:'Title',level:'p'},
+ body:{h:['body (html)','description'],label:'Description',level:'p',wipe:'product description'},
+ vendor:{h:['vendor'],label:'Vendor',level:'p',wipe:'vendor'},
+ category:{h:['product category'],label:'Product category',level:'p',wipe:'product category (also used for US tax rates)'},
+ type:{h:['type'],label:'Type',level:'p',wipe:'product type'},
+ tags:{h:['tags'],label:'Tags',level:'p',wipe:'all tags (products can drop out of automated collections)'},
+ published:{h:['published','published on online store'],label:'Published',level:'p',bool:true,wipe:'online store visibility (reset to the default)'},
+ status:{h:['status'],label:'Status',level:'p'},
+ o1n:{h:['option1 name'],label:'Option1 name',level:'p'},
+ o1v:{h:['option1 value'],label:'Option1 value',level:'v'},
+ o2n:{h:['option2 name'],label:'Option2 name',level:'p'},
+ o2v:{h:['option2 value'],label:'Option2 value',level:'v'},
+ o3n:{h:['option3 name'],label:'Option3 name',level:'p'},
+ o3v:{h:['option3 value'],label:'Option3 value',level:'v'},
+ sku:{h:['variant sku','sku'],label:'SKU',level:'v',wipe:'SKU'},
+ grams:{h:['variant grams','weight value (grams)'],label:'Weight (grams)',level:'v',wipe:'weight (set to 0, which affects shipping rates)'},
+ tracker:{h:['variant inventory tracker','inventory tracker'],label:'Inventory tracker',level:'v',wipe:'inventory tracking (turned off)'},
+ qty:{h:['variant inventory qty','inventory quantity'],label:'Inventory quantity',level:'v',wipe:'stock level (set to 0)'},
+ policy:{h:['variant inventory policy','continue selling when out of stock'],label:'Inventory policy',level:'v'},
+ fulfil:{h:['variant fulfillment service','fulfillment service'],label:'Fulfillment service',level:'v'},
+ price:{h:['variant price','price'],label:'Price',level:'v'},
+ compare:{h:['variant compare at price','compare-at price','compare at price'],label:'Compare-at price',level:'v',wipe:'sale / compare-at price (the discount disappears)'},
+ shipping:{h:['variant requires shipping','requires shipping'],label:'Requires shipping',level:'v',bool:true},
+ taxable:{h:['variant taxable','charge tax'],label:'Charge tax',level:'v',bool:true},
+ barcode:{h:['variant barcode','barcode'],label:'Barcode',level:'v',wipe:'barcode (GTIN, used by Google Shopping)'},
+ barcodes:{h:['barcodes'],label:'Barcodes',level:'v',wipe:'barcodes'},
+ img:{h:['image src','product image url'],label:'Image URL',level:'i'},
+ imgpos:{h:['image position'],label:'Image position',level:'i'},
+ imgalt:{h:['image alt text'],label:'Image alt text',level:'i'},
+ vimg:{h:['variant image','variant image url'],label:'Variant image',level:'v'},
+ giftcard:{h:['gift card'],label:'Gift card',level:'p',bool:true},
+ seot:{h:['seo title'],label:'SEO title',level:'p',wipe:'custom SEO title (falls back to the product title)'},
+ seod:{h:['seo description'],label:'SEO description',level:'p',wipe:'custom SEO description (falls back to the description)'},
+ wunit:{h:['variant weight unit','weight unit for display'],label:'Weight unit',level:'v'},
+ cost:{h:['cost per item'],label:'Cost per item',level:'v',wipe:'cost per item (profit reports break)'},
+ plen:{h:['packed product length'],label:'Packed length',level:'v'},
+ pwid:{h:['packed product width'],label:'Packed width',level:'v'},
+ phei:{h:['packed product height'],label:'Packed height',level:'v'},
+ punit:{h:['packed product dimension unit'],label:'Packed unit',level:'v'},
+ collection:{h:['collection'],label:'Collection',level:'p'}
+};
+const ALIAS={};for(const k in COLS)for(const h of COLS[k].h)ALIAS[h]=k;
+const VARIANT_KEYS=['sku','grams','tracker','qty','policy','fulfil','price','compare','shipping','taxable','barcode','barcodes','vimg','wunit','cost'];
+const OPT_KEYS=['o1v','o2v','o3v'];
+function normHeader(h){return h.replace(/\u00A0/g,' ').trim().toLowerCase().replace(/\s+/g,' ');}
+function isKnownPrefix(h){return /^(price|compare at price|included) \/ /.test(h)||/\(product\.metafields\./.test(h)||/\(variant\.metafields\./.test(h)||/^google shopping \//.test(h)||/^variant tax code$|^tax code$|^option\d linkedto$|^variant compare at price \/|^status$/.test(h)||/metafield/.test(h);}
+
+function buildTable(parsed){
+  const header=parsed.rows[0]||[];
+  const idx={};const unknown=[];const spaced=[];
+  header.forEach((raw,i)=>{const h=normHeader(raw);if(raw!==raw.trim())spaced.push(raw);const k=ALIAS[h];if(k&&idx[k]===undefined)idx[k]=i;else if(!k&&h&&!isKnownPrefix(h))unknown.push(raw.trim());});
+  const data=parsed.rows.slice(1).map((r,j)=>({line:j+2,cells:r}));
+  return {header,idx,unknown,spaced,data};
+}
+const get=(T,r,k)=>{const i=T.idx[k];return i===undefined?'':(r.cells[i]==null?'':String(r.cells[i])).trim();};
+const has=(T,k)=>T.idx[k]!==undefined;
+function slug(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+
+/* group rows into products, tracking contiguity */
+function groupProducts(T){
+  const prods=new Map();const order=[];let last=null;const split=new Set();let lastHandle='';
+  for(const r of T.data){
+    if(r.cells.every(c=>String(c).trim()===''))continue;
+    let h=get(T,r,'handle');const t=get(T,r,'title');
+    if(!h&&t)h=slug(t);
+    if(!h)h=lastHandle; // rows without handle continue previous product (Shopify needs handle though)
+    if(!h)continue;
+    if(!prods.has(h)){prods.set(h,{handle:h,rows:[],firstLine:r.line});order.push(h);}
+    else if(last!==h)split.add(h);
+    prods.get(h).rows.push(r);last=h;lastHandle=h;
+  }
+  return {prods,order,split};
+}
+function optKey(T,r){return OPT_KEYS.map(k=>get(T,r,k).toLowerCase()).join(' / ');}
+function isVariantRow(T,r,isFirst){
+  if(isFirst)return true;
+  return OPT_KEYS.some(k=>get(T,r,k))||VARIANT_KEYS.some(k=>k!=='vimg'&&get(T,r,k));
+}
+
+/* ---------- Checks ---------- */
+const BOOL=/^(true|false)$/i;
+const NUM=/^-?\d+(\.\d+)?$/;
+function runChecks(A,B,overwrite,fileSize){
+  const issues=[];const add=(sev,id,title,fix,cols)=>{let it=issues.find(x=>x.id===id);if(!it){it={sev,id,title,fix,cols:cols||['Line','Product','Detail'],rows:[]};issues.push(it);}return it;};
+  const T=A.T;
+  const G=groupProducts(T);
+  // file-level
+  if(fileSize>15*1024*1024)add('fail','size','File is bigger than Shopify\'s 15 MB limit','Split it into several smaller files and import them one by one.').rows.push(['—','—',(fileSize/1048576).toFixed(1)+' MB']);
+  if(!has(T,'handle')&&!has(T,'title'))add('fail','nohdr','Shopify can\'t find the Handle or Title column','The first row must be the column headers from Shopify\'s template. Title and Handle (URL handle) are required.').rows.push(['1','—','Headers found: '+T.header.slice(0,8).join(', ')]);
+  else if(!has(T,'title'))add('fail','notitle','No Title column','Title is required for every import, including updates.').rows.push(['1','—','Add a Title column']);
+  if(T.spaced.length)add('warn','spaced','Column names with extra spaces','Shopify can reject headers with trailing spaces ("Invalid CSV header"). The fixed file trims them.').rows.push(...T.spaced.map(h=>['1','—','"'+h+'"']));
+  if(T.unknown.length)add('warn','unknown','Columns Shopify won\'t recognise','Shopify will ask you to map these headings, or ignore them. Rename them to Shopify\'s template names if they hold product data.').rows.push(...T.unknown.map(h=>['1','—',h]));
+  if(has(T,'barcode')&&has(T,'barcodes'))add('fail','bothbc','File has both Barcode and Barcodes columns','Shopify doesn\'t allow both. Keep one.').rows.push(['1','—','Remove one of the two columns']);
+  if(A.parsed.strayQuoteRows.length)add('fail','quote','Missing or stray quote','Usually caused by curly quotes or an extra " in a cell. Shopify stops at this line.').rows.push(...A.parsed.strayQuoteRows.slice(0,200).map(l=>[String(l),'—','Check quotes on this line']));
+  if(A.text.indexOf('\uFFFD')>=0){const ln=A.text.slice(0,A.text.indexOf('\uFFFD')).split('\n').length;add('fail','utf8','File isn\'t saved as UTF-8','Characters like £, é or ’ are garbled. Re-save as "CSV UTF-8" in Excel or Google Sheets.').rows.push([String(ln),'—','First garbled character on this line']);}
+  const widths=new Set(A.parsed.rows.map(r=>r.length));
+  const hdrLen=T.header.length;
+  const badW=T.data.filter(r=>r.cells.length!==hdrLen&&!r.cells.every(c=>c===''));
+  if(badW.length)add('warn','width','Rows with a different number of columns from the header','Often a stray delimiter or an unquoted comma inside a cell. Data shifts into the wrong columns.').rows.push(...badW.slice(0,200).map(r=>[String(r.line),get(T,r,'handle')||'—',r.cells.length+' columns (header has '+hdrLen+')']));
+  if(A.parsed.delim!==',')add('warn','delim','File uses "'+(A.parsed.delim==='\t'?'tab':A.parsed.delim)+'" instead of commas','Shopify needs comma-separated values. The fixed file uses commas.').rows.push(['1','—','Delimiter: '+(A.parsed.delim==='\t'?'tab':A.parsed.delim)]);
+
+  // dependency: variant columns but no options
+  const varColsPresent=VARIANT_KEYS.filter(k=>has(T,k)&&k!=='vimg');
+  if(varColsPresent.length&&!has(T,'o1n')&&!has(T,'o1v'))add('silent','noopts','Variant columns without Option columns: existing variants will be deleted','SKU, price, weight and other variant columns depend on Option1 name and Option1 value. Without them Shopify creates one default variant and deletes the variants each product already has. Add the option columns from your export, or remove the variant columns.').rows.push(['1','All products','Variant columns found: '+varColsPresent.map(k=>COLS[k].label).join(', ')]);
+
+  // store index
+  let S=null;
+  if(B){S=new Map();const SG=groupProducts(B.T);for(const [h,p] of SG.prods){const first=p.rows[0];const vars=new Map();p.rows.forEach((r,i)=>{if(isVariantRow(B.T,r,i===0))vars.set(optKey(B.T,r),r);});const imgs=p.rows.map(r=>get(B.T,r,'img')).filter(Boolean);S.set(h,{first,vars,imgs,title:get(B.T,first,'title')});}}
+  const storeTitles=new Map();if(S)for(const [h,s] of S)if(s.title)storeTitles.set(s.title.toLowerCase(),h);
+
+  let nNew=0,nUpd=0,nVar=0,nImg=0,nIgnored=0,nWipe=0;
+  const tagsCount=new Map();
+  for(const h of G.order){
+    const p=G.prods.get(h);const first=p.rows[0];const name=get(T,first,'title')||h;
+    const sk=S?(S.has(h)?h:(S.has(slug(h))?slug(h):null)):null;const inStore=S?!!sk:null;
+    if(S){if(inStore){if(overwrite)nUpd++;else{nIgnored+=p.rows.length;}}else nNew++;}
+    if(G.split.has(h))add('fail','split','Same product appears in separate places in the file','Shopify ignores the later rows ("handle already exists"), so variants and images go missing. This usually happens after sorting the sheet by another column. The fixed file puts each product\'s rows back together.').rows.push([String(p.firstLine),h,p.rows.length+' rows split across the file']);
+    const rawH=get(T,first,'handle');
+    if(rawH&&!/^[a-z0-9][a-z0-9-]*$/.test(rawH))add('warn','handle','Handle has spaces, capitals or symbols','Handles may only contain lowercase letters, numbers and dashes. Shopify may rewrite it, and a rewritten handle can create a new product instead of updating the one you meant. Use the exact handle from your export.').rows.push([String(first.line),rawH,'Becomes: '+slug(rawH)]);
+    if(!rawH&&get(T,first,'title'))add('warn','nohandle','Handle is blank, so Shopify makes one from the title','If the product already exists under a different handle, this creates a duplicate instead of updating it.').rows.push([String(first.line),name,'Handle will be: '+h]);
+    if(has(T,'title')&&!get(T,first,'title'))add('fail','notitlerow','Product row has no Title, so Shopify ignores it','"Ignored line because it did not contain product data." The first row of every product needs a Title.').rows.push([String(first.line),h,'First row has no Title']);
+    if(S&&!inStore){const dup=storeTitles.get((get(T,first,'title')||'').toLowerCase());if(dup&&dup!==h&&dup!==slug(h))add('silent','dupe','Creates a duplicate of a product you already have','The title matches an existing product but the handle doesn\'t, so Shopify creates a new product instead of updating it. Use the handle from your export.').rows.push([String(first.line),h,'Existing product handle: '+dup]);}
+    if(S&&inStore&&!overwrite)add('silent','ignored','Rows for existing products will be skipped (overwrite is off)','These products already exist in your store. Without "Overwrite products with matching handles", Shopify ignores every row for them and nothing gets updated.').rows.push([String(p.firstLine),h,p.rows.length+' rows ignored']);
+    // status, booleans, product-level
+    if(has(T,'status')){const s=get(T,first,'status');if(!s)add('fail','statusblank','Status is blank','When the Status column is in the file it needs a value: active, draft or archived.').rows.push([String(first.line),h,'Blank']);else if(!/^(active|draft|archived)$/i.test(s))add('fail','status','Status isn\'t active, draft or archived','Use one of those three values.').rows.push([String(first.line),h,s]);
+      else if(/^(draft|archived)$/i.test(s)&&S&&inStore){const cur=get(B.T,S.get(sk).first,'status');if(/^active$/i.test(cur))add('silent','unpublish','Live products will be hidden','These products are active now and the file sets them to '+s.toLowerCase()+'. Customers won\'t be able to see or buy them.').rows.push([String(first.line),h,'active → '+s.toLowerCase()]);}}
+    if(get(T,first,'giftcard')&&/^true$/i.test(get(T,first,'giftcard')))add('fail','gift','Gift cards can\'t be created by CSV import','Create gift card products in the Shopify admin instead.').rows.push([String(first.line),h,'Gift card = true']);
+    if(has(T,'published')&&get(T,first,'published')&&/^false$/i.test(get(T,first,'published'))&&S&&inStore&&/^true$/i.test(get(B.T,S.get(sk).first,'published')))add('silent','unpublish2','Products will be removed from the online store','The file sets Published to false for products that are currently visible.').rows.push([String(first.line),h,'true → false']);
+    const tags=get(T,first,'tags');if(tags){const n=tags.split(',').filter(x=>x.trim()).length;if(n>250)add('fail','tags','More than 250 tags','Shopify allows up to 250 tags per product.').rows.push([String(first.line),h,n+' tags']);}
+    const st=get(T,first,'seot');if(st.length>70)add('warn','seot','SEO title longer than 70 characters','Google cuts it off in search results.').rows.push([String(first.line),h,st.length+' characters']);
+    const sd=get(T,first,'seod');if(sd.length>320)add('warn','seod','SEO description longer than 320 characters','Shopify\'s limit is 320 characters.').rows.push([String(first.line),h,sd.length+' characters']);
+    // options
+    const names=['o1n','o2n','o3n'].map(k=>get(T,first,k));
+    if(names[1]&&!names[0])add('fail','optorder','Option2 is used without Option1','Fill Option1 first.').rows.push([String(first.line),h,'Option2 name: '+names[1]]);
+    // rows
+    const seen=new Map();let imgCount=0;const imgsHere=[];
+    p.rows.forEach((r,i)=>{
+      const isFirst=i===0;const isVar=isVariantRow(T,r,isFirst);
+      // blank / ignored
+      if(!isFirst&&!isVar&&!get(T,r,'img')&&!get(T,r,'imgalt')&&!get(T,r,'imgpos')&&!get(T,r,'vimg')){add('warn','empty','Rows with a handle but nothing to import','Shopify skips these. Check data hasn\'t ended up in the wrong columns.').rows.push([String(r.line),h,'No variant or image data']);}
+      if(isVar){
+        nVar++;
+        const ok=optKey(T,r);
+        OPT_KEYS.forEach((k,j)=>{if(get(T,r,k)&&!names[j]&&has(T,'o'+(j+1)+'n'))add('fail','optname','Option value without an option name','Set Option'+(j+1)+' name on the product\'s first row (for example Size or Colour).').rows.push([String(r.line),h,'Option'+(j+1)+' value: '+get(T,r,k)]);});
+        if(seen.has(ok)&&(ok.replace(/[ /]/g,'')||p.rows.filter((x,xi)=>isVariantRow(T,x,xi===0)).length>1))add('fail','dupopt','Duplicate variants: "options are not unique"','Two rows for this product have the same option values. Shopify rejects the product. Give each variant a unique combination.').rows.push([String(r.line),h,(OPT_KEYS.map(k=>get(T,r,k)).filter(Boolean).join(' / ')||'(no option values)')+' — same as line '+seen.get(ok)]);
+        else seen.set(ok,r.line);
+        // price
+        if(has(T,'price')){const pr=get(T,r,'price');if(!pr)add('fail','price','Price is blank','"Validation failed: price can\'t be blank." Every variant needs a price.').rows.push([String(r.line),h,ok||'—']);
+          else if(pr&&!NUM.test(pr))add('fail','pricefmt','Price isn\'t a plain number','Use numbers only, with a dot for decimals: 12.99, not £12.99 or 12,99.').rows.push([String(r.line),h,pr]);
+          const cp=get(T,r,'compare');if(pr&&cp&&NUM.test(pr)&&NUM.test(cp)&&parseFloat(cp)<=parseFloat(pr)&&parseFloat(cp)>0)add('warn','compare','Compare-at price isn\'t higher than the price','No sale badge or strike-through will show.').rows.push([String(r.line),h,'Price '+pr+' / compare-at '+cp]);}
+        const cp=get(T,r,'compare');if(cp&&!NUM.test(cp))add('fail','cmpfmt','Compare-at price isn\'t a plain number','Use numbers only.').rows.push([String(r.line),h,cp]);
+        const cost=get(T,r,'cost');if(cost&&!NUM.test(cost))add('fail','costfmt','Cost per item isn\'t a plain number','Use numbers only.').rows.push([String(r.line),h,cost]);
+        // inventory
+        const tr=get(T,r,'tracker');
+        if(tr&&!/^(shopify|shipwire|amazon_marketplace_web)$/i.test(tr))add('fail','tracker','Inventory tracker value not recognised','Use shopify, or leave it blank if you don\'t track stock.').rows.push([String(r.line),h,tr]);
+        const q=get(T,r,'qty');
+        if(has(T,'qty')){if(q&&!/^-?\d+$/.test(q))add('fail','qtyfmt','Inventory quantity isn\'t a whole number','"Inventory quantity is not a number."').rows.push([String(r.line),h,q]);
+          if(tr&&!q)add('fail','qtyblank','Inventory quantity is blank for a tracked variant','"Inventory quantity can\'t be blank." Enter a number, or clear the tracker.').rows.push([String(r.line),h,ok||'—']);}
+        const pol=get(T,r,'policy');if(pol&&!/^(deny|continue)$/i.test(pol))add('fail','policy','Inventory policy must be deny or continue','"Inventory policy is not included in the list."').rows.push([String(r.line),h,pol]);
+        if(tr&&has(T,'fulfil')&&!get(T,r,'fulfil'))add('warn','fulfil','Fulfillment service is blank','Shopify may reply "Fulfillment service can\'t be blank". Use manual if you don\'t use a service.').rows.push([String(r.line),h,ok||'—']);
+        // booleans
+        for(const k of ['shipping','taxable'])if(has(T,k)){const v=get(T,r,k);if(v&&!BOOL.test(v))add('fail','bool','True/false columns with other values','Use TRUE or FALSE only.').rows.push([String(r.line),h,COLS[k].label+': '+v]);}
+        // weight
+        const g=get(T,r,'grams');
+        if(g){if(!NUM.test(g))add('fail','gramsfmt','Weight isn\'t a plain number','The weight column is in grams, numbers only (5.125 kg = 5125).').rows.push([String(r.line),h,g]);
+          else{const gv=parseFloat(g);if(gv>0&&gv<10&&/\./.test(g))add('silent','kg','Weight looks like kilograms or pounds, not grams','The column is always grams. '+g+' would ship as '+g+' g, so shipping rates come out far too low. Multiply by 1000 for kg.').rows.push([String(r.line),h,g+' g']);}}
+        const wu=get(T,r,'wunit');if(wu&&!/^(g|kg|lb|oz)$/i.test(wu))add('fail','wunit','Weight unit must be g, kg, lb or oz','Use one of the four units Shopify accepts.').rows.push([String(r.line),h,wu]);
+        // packed dims
+        const pd=['plen','pwid','phei'].filter(k=>has(T,k)).map(k=>get(T,r,k));if(pd.length&&pd.some(Boolean)&&!pd.every(Boolean))add('fail','packed','Packed dimensions partly filled','Length, width and height must all be filled or all blank.').rows.push([String(r.line),h,pd.map(x=>x||'—').join(' × ')]);
+        // barcode / sku damage
+        for(const k of ['barcode','sku']){const v=get(T,r,k);if(/^\d+(\.\d+)?e\+\d+$/i.test(v))add('silent','sci','Excel turned codes into scientific notation','The real number is lost (5.01E+12 can\'t be turned back into 5012345678901). Re-export from your source and format the column as Text before opening in Excel.').rows.push([String(r.line),h,COLS[k].label+': '+v]);}
+        const bc=get(T,r,'barcode');if(bc&&/^\d+$/.test(bc)&&[7,11].includes(bc.length))add('warn','bclen','Barcode may have lost a leading zero','EAN-8, UPC-A and EAN-13 barcodes are 8, 12 or 13 digits. Spreadsheets drop leading zeros.').rows.push([String(r.line),h,bc+' ('+bc.length+' digits)']);
+        const sku=get(T,r,'sku');if(/^\d{1,2}-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)-\d{2,4}$/i.test(sku)||/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(sku))add('silent','skudate','SKU looks like it was turned into a date','Spreadsheets convert SKUs like 1-3 or 3/1 into dates. Check against the supplier file.').rows.push([String(r.line),h,sku]);
+        if(has(T,'fulfil')&&get(T,r,'fulfil')&&!/^manual$/i.test(get(T,r,'fulfil'))&&!sku)add('fail','skufs','SKU is blank with a custom fulfillment service','SKU can\'t be blank when a fulfillment service other than manual is used.').rows.push([String(r.line),h,get(T,r,'fulfil')]);
+        const vi=get(T,r,'vimg');if(vi)checkUrl(vi,r.line,h,'Variant image');
+        // store comparison for variants
+        if(S&&inStore&&overwrite){const sv=S.get(sk).vars.get(ok);if(sv){for(const k of VARIANT_KEYS){if(!has(T,k)||!COLS[k].wipe)continue;if(!get(T,r,k)&&get(B.T,sv,k)){nWipe++;add('silent','wipe','Blank cells will erase existing values','With overwrite on, a column that\'s in the file but blank replaces your current value with nothing. Fill the cell, delete the column, or tick "Fill blank cells from my store export" below.',['Line','Product','Field','Value that will be erased']).rows.push([String(r.line),h,COLS[k].label,get(B.T,sv,k)]);}}
+          if(has(T,'qty')&&has(B.T,'qty')){const a=get(T,r,'qty'),b=get(B.T,sv,'qty');if(a&&b&&/^-?\d+$/.test(a)&&/^-?\d+$/.test(b)&&a!==b&&Math.abs(parseInt(a)-parseInt(b))>0)add('warn','stock','Stock levels will change','Check this is intended. Orders placed since your supplier made the file will be overwritten.',['Line','Product','Variant','Change']).rows.push([String(r.line),h,ok||'Default',b+' → '+a]);}
+          if(has(T,'price')&&has(B.T,'price')){const a=get(T,r,'price'),b=get(B.T,sv,'price');if(a&&b&&NUM.test(a)&&NUM.test(b)&&parseFloat(b)>0){const ch=(parseFloat(a)-parseFloat(b))/parseFloat(b);if(Math.abs(ch)>=0.5)add('silent','pricejump','Prices change by 50% or more','Big swings are usually a decimal or currency mistake (1299 instead of 12.99).',['Line','Product','Variant','Change']).rows.push([String(r.line),h,ok||'Default',b+' → '+a+' ('+(ch>0?'+':'')+Math.round(ch*100)+'%)']);}}}
+        }
+      }
+      // images
+      const im=get(T,r,'img');
+      if(!im&&(get(T,r,'imgalt')||get(T,r,'imgpos')))add('fail','srcblank','Image alt text or position without an image URL','Causes "Src cannot be blank". Add the image URL or clear the alt text and position on that row.').rows.push([String(r.line),h,get(T,r,'imgalt')||('Position '+get(T,r,'imgpos'))]);
+      if(im){imgCount++;nImg++;imgsHere.push(im);checkUrl(im,r.line,h,'Image');}
+      const alt=get(T,r,'imgalt');if(alt.length>512)add('fail','alt','Image alt text longer than 512 characters','Shopify\'s limit is 512 (125 or fewer is best).').rows.push([String(r.line),h,alt.length+' characters']);
+    });
+    if(imgCount>250)add('fail','imgmax','More than 250 images on one product','Shopify allows up to 250 images per product.').rows.push([String(p.firstLine),h,imgCount+' images']);
+    // product-level overwrite wipe
+    if(S&&inStore&&overwrite){const sp=S.get(sk).first;
+      for(const k in COLS){const c=COLS[k];if(c.level!=='p'||!c.wipe||!has(T,k))continue;if(!get(T,first,k)&&get(B.T,sp,k)){nWipe++;add('silent','wipe','Blank cells will erase existing values','With overwrite on, a column that\'s in the file but blank replaces your current value with nothing. Fill the cell, delete the column, or tick "Fill blank cells from my store export" below.',['Line','Product','Field','Value that will be erased']).rows.push([String(first.line),h,c.label,trunc(get(B.T,sp,k),90)]);}}
+      // variants missing / option changes
+      const sv=S.get(sk).vars;const fileKeys=new Set(p.rows.filter((r,i)=>isVariantRow(T,r,i===0)).map(r=>optKey(T,r)));
+      if(has(T,'o1v')||has(T,'o1n')){const missing=[...sv.keys()].filter(k=>!fileKeys.has(k));const added=[...fileKeys].filter(k=>!sv.has(k));
+        if(missing.length&&added.length)add('silent','optchange','Option values changed: variant IDs will be recreated','Shopify deletes the old variants and creates new ones. Apps, reviews, ads and links that point at a variant ID can break, and sales history is split.',['Line','Product','Was','Now']).rows.push([String(p.firstLine),h,missing.map(x=>x.replace(/( \/ )+$/,'')||'Default').join('; '),added.map(x=>x.replace(/( \/ )+$/,'')||'Default').join('; ')]);
+        else if(missing.length)add('warn','varmissing','Variants in your store that aren\'t in this file','Merchants report that overwriting a product with only some of its variants can remove the others. Include every variant, or remove the option columns if you\'re only changing product details.',['Line','Product','Variants not in file']).rows.push([String(p.firstLine),h,missing.map(x=>x.replace(/( \/ )+$/,'')||'Default').join('; ')]);}
+      if(has(T,'img')&&!imgsHere.length&&S.get(sk).imgs.length)add('silent','imgwipe','Product images may be removed','The image column is in the file but empty for this product, and it has images in your store. Delete the image columns if you aren\'t changing images.',['Line','Product','Images in store']).rows.push([String(p.firstLine),h,S.get(sk).imgs.length+' image(s)']);
+    } else if(!S&&overwrite){
+      for(const k in COLS){const c=COLS[k];if(c.level!=='p'||!c.wipe||!has(T,k))continue;if(!get(T,first,k)){add('warn','wipeU','Blank cells will erase existing values (if the product already exists)','With overwrite on, a blank cell in a column that\'s in the file replaces the existing value with nothing. Add your store export above to see exactly what would be lost, or delete columns you aren\'t changing.',['Line','Product','Field']).rows.push([String(first.line),h,c.label]);}}
+    }
+  }
+  function checkUrl(u,line,h,what){
+    const L=String(line);
+    if(!/^https?:\/\//i.test(u)){add('fail','urlproto','Image link isn\'t a web address','Shopify can only download public http(s) links. File paths like C:\\ or image names on their own don\'t work.').rows.push([L,h,what+': '+trunc(u,80)]);return;}
+    if(/\s/.test(u))add('fail','urlspace','Image link contains spaces','Replace spaces with %20 or rename the file.').rows.push([L,h,trunc(u,80)]);
+    if(/localhost|127\.0\.0\.1|192\.168\.|\.local\//i.test(u))add('fail','urllocal','Image link points to your own computer or network','Shopify can\'t reach it. Upload the image somewhere public.').rows.push([L,h,trunc(u,80)]);
+    if(/drive\.google\.com|docs\.google\.com|dropbox\.com\/(s|scl)\/(?!.*[?&](raw|dl)=1)|1drv\.ms|onedrive\.live\.com|icloud\.com|photos\.app\.goo\.gl|wetransfer/i.test(u))add('silent','urlshare','Image links are share pages, not image files','Google Drive, Dropbox, OneDrive and iCloud share links open a web page, not the image. Shopify can\'t download them and the product ends up with no image. Use a direct link to the file (or upload to Shopify Files).').rows.push([L,h,trunc(u,80)]);
+    if(/[?&](x-amz-|expires=|signature=|token=|auth|sig=|se=|exp=|policy=|key-pair-id=)/i.test(u))add('silent','urlexpire','Image links that expire','These signed links stop working after a set time. Shopify fetches images in the background after the import, so they can fail even though the file looked fine.').rows.push([L,h,trunc(u,80)]);
+    if(/\.webp(\?|$)/i.test(u))add('warn','webp','WebP images from another site','Merchants regularly report WebP images from supplier sites not appearing after import. If they are missing, convert them to JPG or PNG, or upload them to Shopify Files first.').rows.push([L,h,trunc(u,80)]);
+    if(/_(thumb|small|medium|compact|pico|icon)\.(jpe?g|png|gif|webp)/i.test(u))add('warn','thumb','Links to thumbnails, not the full image','Shopify asks for the final image file, not _thumb, _small or _medium versions. Products will look blurry.').rows.push([L,h,trunc(u,80)]);
+    if(/^http:\/\//i.test(u))add('warn','http','Image links use http, not https','Some hosts refuse or redirect plain http requests. Use https where possible.').rows.push([L,h,trunc(u,80)]);
+  }
+  const order={fail:0,silent:1,warn:2};issues.sort((a,b)=>order[a.sev]-order[b.sev]||b.rows.length-a.rows.length);
+  return {issues,stats:{products:G.order.length,variants:nVar,images:nImg,newP:S?nNew:null,upd:S?nUpd:null,ignored:nIgnored,wipes:nWipe},G};
+}
+function trunc(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+'…':s;}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+let fileA=null,fileB=null,lastResult=null,lastA=null,lastB=null;
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}for(const c of kids){if(c==null)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)));}return e;}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2600);}
+function showErr(m){const e=$('errBox');e.textContent=m;e.style.display=m?'block':'none';}
+function wireDrop(drop,input,fnEl,set){
+  input.addEventListener('change',()=>{if(input.files[0]){set(input.files[0]);fnEl.textContent='✓ '+input.files[0].name;drop.classList.add('has');}});
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){set(f);fnEl.textContent='✓ '+f.name;drop.classList.add('has');}});
+}
+wireDrop($('dropA'),$('fileA'),$('fnA'),f=>{fileA=f;$('runBtn').disabled=false;showErr('');});
+wireDrop($('dropB'),$('fileB'),$('fnB'),f=>{fileB=f;});
+async function readText(f){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8',{fatal:false}).decode(buf);return t;}
+function load(text){const parsed=parseCSV(text);return {text,parsed,T:buildTable(parsed)};}
+
+async function run(textA,textB,sizeA){
+  showErr('');
+  try{
+    const A=load(textA);if(A.parsed.rows.length<2){showErr('This file has no product rows.');return;}
+    const B=textB?load(textB):null;
+    const res=runChecks(A,B,$('optOverwrite').checked,sizeA||textA.length);
+    lastResult=res;lastA=A;lastB=B;render(res,!!B);
+    try{gtag('event','shopify_csv_check',{issues:res.issues.length});}catch(_){}
+  }catch(e){console.error(e);showErr('Could not read this file: '+(e&&e.message||e));}
+}
+$('runBtn').addEventListener('click',async()=>{if(!fileA)return;const b=$('runBtn');b.disabled=true;b.textContent='Checking…';try{await run(await readText(fileA),fileB?await readText(fileB):null,fileA.size);}finally{b.disabled=false;b.textContent='Check my CSV';}});
+$('optOverwrite').addEventListener('change',()=>{if(lastA)run(lastA.text,lastB?lastB.text:null);});
+
+function render(res,hasStore){
+  const out=$('out');out.style.display='block';
+  const n={fail:0,silent:0,warn:0};res.issues.forEach(i=>n[i.sev]+=i.rows.length);
+  const v=$('verdict');let cls,t,p;
+  if(n.fail){cls='v-fail';t='Shopify will reject parts of this file';p=n.fail+' problem'+(n.fail>1?'s':'')+' will stop the import or make Shopify skip rows.'+(n.silent?' There are also '+n.silent+' silent problems that would change your store without an error.':'');}
+  else if(n.silent){cls='v-silent';t='Imports "successfully" but will change your store';p='Shopify won\'t show an error, but '+n.silent+' thing'+(n.silent>1?'s':'')+' in this file would erase data, delete variants or leave products without images.';}
+  else if(n.warn){cls='v-warn';t='Should import. Check the warnings';p='Nothing here should break the import. '+n.warn+' item'+(n.warn>1?'s are':' is')+' worth a look.';}
+  else {cls='v-ok';t='Looks safe to import';p='No problems found against Shopify\'s published rules. Import a test with one or two products first anyway.';}
+  if(!hasStore&&$('optOverwrite').checked&&cls!=='v-fail')p+=' Add your store export for an exact list of what would be overwritten.';
+  v.className='verdict '+cls;$('vTitle').textContent=t;$('vText').textContent=p;
+  const s=res.stats,st=$('stats');st.textContent='';
+  const stat=(b,l)=>st.append(el('div',{class:'stat'},el('b',null,b),el('span',null,l)));
+  stat(s.products,'products in file');stat(s.variants,'variants');stat(s.images,'image links');
+  if(s.newP!=null){stat(s.newP,'new products');stat(s.upd,'products updated');}
+  if(s.wipes)stat(s.wipes,'values erased');
+  if(s.ignored)stat(s.ignored,'rows ignored');
+  const box=$('issues');box.textContent='';
+  const groups=[['fail','Will fail or be skipped','p-fail'],['silent','Silent failures: no error, but your store changes','p-silent'],['warn','Worth checking','p-warn']];
+  for(const [sev,label,pc] of groups){const list=res.issues.filter(i=>i.sev===sev);if(!list.length)continue;
+    const sec=el('div',{class:'sec'},el('h3',null,el('span',{class:'pill '+pc},list.reduce((a,i)=>a+i.rows.length,0)),label));
+    list.forEach((it,ix)=>{const d=el('details',{class:'issue'});if(sev!=='warn'&&ix<2)d.open=true;
+      d.append(el('summary',null,el('span',{class:'t'},it.title),el('span',{class:'cnt'},it.rows.length+(it.rows.length===1?' row':' rows'))));
+      const body=el('div',{class:'body'},el('div',{class:'fix'},it.fix));
+      const tbl=el('table',{class:'tbl'});tbl.append(el('thead',null,el('tr',null,...it.cols.map(c=>el('th',null,c)))));
+      const tb=el('tbody');it.rows.slice(0,150).forEach(r=>tb.append(el('tr',null,...r.map((c,ci)=>el('td',ci>=2?{class:'v'}:null,c)))));tbl.append(tb);
+      body.append(el('div',{class:'tblwrap'},tbl));if(it.rows.length>150)body.append(el('div',{class:'more'},'+ '+(it.rows.length-150)+' more in the downloadable report'));
+      d.append(body);sec.append(d);});
+    box.append(sec);}
+  $('fxFillWrap').style.display=hasStore?'flex':'none';$('fxFill').checked=hasStore&&$('optOverwrite').checked;
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Fixed file ---------- */
+function buildFixed(){
+  const A=lastA,B=lastB;const T=A.T;let header=T.header.slice();let rows=T.data.map(r=>({line:r.line,cells:header.map((_,i)=>r.cells[i]==null?'':String(r.cells[i]))}));
+  rows=rows.filter(r=>!r.cells.every(c=>c.trim()===''));
+  if($('fxHeaders').checked){header=header.map(h=>h.replace(/\u00A0/g,' ').trim());rows.forEach(r=>{r.cells=r.cells.map(c=>c.replace(/^[\u201C\u201D]+|[\u201C\u201D]+$/g,'').replace(/^[\u2018\u2019]+|[\u2019\u2018]+$/g,''));});}
+  if($('fxGroup').checked){const G=groupProducts(T);const pos=new Map();let k=0;for(const h of G.order)for(const r of G.prods.get(h).rows)pos.set(r.line,k++);rows.sort((a,b)=>(pos.has(a.line)?pos.get(a.line):1e9)-(pos.has(b.line)?pos.get(b.line):1e9));}
+  if($('fxFill').checked&&B){const SG=groupProducts(B.T);const S=new Map();for(const [h,p] of SG.prods){const vars=new Map();p.rows.forEach((r,i)=>{if(isVariantRow(B.T,r,i===0))vars.set(optKey(B.T,r),r);});S.set(h,{first:p.rows[0],vars});}
+    const G=groupProducts(T);const firstLines=new Set();const rowHandle=new Map();for(const [h,p] of G.prods){firstLines.add(p.rows[0].line);p.rows.forEach(r=>rowHandle.set(r.line,h));}
+    const byLine=new Map(T.data.map(r=>[r.line,r]));
+    for(const r of rows){const h0=rowHandle.get(r.line);if(!h0)continue;const h=S.has(h0)?h0:slug(h0);if(!S.has(h))continue;const src=byLine.get(r.line);const s=S.get(h);
+      for(const k in COLS){if(!COLS[k].wipe||!has(T,k)||!has(B.T,k))continue;const i=T.idx[k];if(String(r.cells[i]).trim())continue;
+        if(COLS[k].level==='p'&&firstLines.has(r.line)){r.cells[i]=get(B.T,s.first,k);}
+        else if(COLS[k].level==='v'&&isVariantRow(T,src,firstLines.has(r.line))){const sv=s.vars.get(optKey(T,src));if(sv)r.cells[i]=get(B.T,sv,k);}}}}
+  if($('fxEmptyCols').checked){const keep=header.map((h,i)=>{const k=ALIAS[normHeader(h)];if(k==='handle'||k==='title')return true;return rows.some(r=>String(r.cells[i]).trim()!=='');});header=header.filter((_,i)=>keep[i]);rows.forEach(r=>r.cells=r.cells.filter((_,i)=>keep[i]));}
+  return toCSV([header,...rows.map(r=>r.cells)]);
+}
+function download(name,text,type){const b=new Blob([text],{type:type||'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=el('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);}
+$('dlFixed').addEventListener('click',()=>{if(!lastA)return;const base=(fileA&&fileA.name||'products.csv').replace(/\.csv$/i,'');download(base+'-checked.csv',buildFixed());toast('Fixed CSV downloaded');try{gtag('event','shopify_csv_download_fixed');}catch(_){}});
+$('dlReport').addEventListener('click',()=>{if(!lastResult)return;const rows=[['Severity','Issue','How to fix','Line','Product','Detail','Extra']];const sevName={fail:'Will fail',silent:'Silent failure',warn:'Warning'};
+  lastResult.issues.forEach(i=>i.rows.forEach(r=>rows.push([sevName[i.sev],i.title,i.fix,...r,...Array(Math.max(0,4-r.length)).fill('')].slice(0,7))));download('shopify-csv-report.csv',toCSV(rows));});
+
+/* ---------- Sample ---------- */
+$('sampleBtn').addEventListener('click',()=>{
+  const store=['Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Grams,Variant Inventory Tracker,Variant Inventory Qty,Variant Inventory Policy,Variant Fulfillment Service,Variant Price,Variant Compare At Price,Variant Barcode,Image Src,Status',
+  'linen-shirt,Linen Shirt,<p>Breathable linen.</p>,Northwind,Shirts,"summer, linen",true,Size,Small,LS-S,250,shopify,12,deny,manual,45.00,60.00,5012345678901,https://cdn.example.com/linen.jpg,active',
+  'linen-shirt,,,,,,,,Medium,LS-M,260,shopify,8,deny,manual,45.00,60.00,5012345678918,,',
+  'linen-shirt,,,,,,,,Large,LS-L,270,shopify,5,deny,manual,45.00,60.00,5012345678925,,',
+  'canvas-tote,Canvas Tote,<p>Heavy cotton tote.</p>,Northwind,Bags,"bags, cotton",true,Title,Default Title,CT-1,400,shopify,30,deny,manual,18.00,,5012345678932,https://cdn.example.com/tote.jpg,active',
+  'wool-scarf,Wool Scarf,<p>Merino scarf.</p>,Northwind,Accessories,winter,true,Colour,Grey,WS-G,180,shopify,9,deny,manual,29.00,,5012345678949,https://cdn.example.com/scarf.jpg,active'].join('\n');
+  const imp=['Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Grams,Variant Inventory Tracker,Variant Inventory Qty,Variant Inventory Policy,Variant Fulfillment Service,Variant Price,Variant Compare At Price,Variant Barcode,Image Src,Image Alt Text,Status',
+  'linen-shirt,Linen Shirt,<p>Breathable linen.</p>,,Shirts,,true,Size,S,LS-S,0.25,shopify,12,deny,manual,45.00,,5.01235E+12,https://drive.google.com/file/d/1AbC/view?usp=sharing,,active',
+  'linen-shirt,,,,,,,,M,LS-M,0.26,shopify,8,deny,manual,45.00,,5.01235E+12,,,',
+  'canvas-tote,Canvas Tote,<p>Heavy cotton tote.</p>,Northwind,Bags,"bags, cotton",true,Title,Default Title,CT-1,400,shopify,30,deny,manual,£18.00,,5012345678932,https://cdn.example.com/tote.jpg,,active',
+  'Wool Scarf,Wool Scarf,<p>Merino scarf.</p>,Northwind,Accessories,winter,true,Colour,Grey,WS-G,180,shopify,9,deny,manual,29.00,,5012345678949,,Grey merino scarf,draft',
+  'linen-shirt,,,,,,,,M,LS-L,0.27,shopify,5,deny,manual,45.00,,,,,',
+  'silk-tie,,,,,,,,,ST-1,90,shopify,,deny,manual,,,,https://supplier.example.com/img/tie.webp?Expires=1700000000&Signature=abc,,'].join('\n');
+  fileA={name:'sample-supplier-file.csv',size:imp.length};fileB={name:'sample-store-export.csv'};
+  $('fnA').textContent='✓ sample-supplier-file.csv';$('fnB').textContent='✓ sample-store-export.csv';$('dropA').classList.add('has');$('dropB').classList.add('has');$('runBtn').disabled=false;
+  $('optOverwrite').checked=true;run(imp,store,imp.length);
+  fileA.arrayBuffer=async()=>new TextEncoder().encode(imp).buffer;fileB.arrayBuffer=async()=>new TextEncoder().encode(store).buffer;
+});
+})();
+</script>
+</body>
+</html>
