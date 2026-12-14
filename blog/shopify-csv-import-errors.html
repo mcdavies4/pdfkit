@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify CSV Import Errors: What They Mean and How to Fix Them | RightPDFKit</title>
+<meta name="description" content="Fixes for Shopify product CSV import errors: options are not unique, price can&#x27;t be blank, ignored lines, stray quotes, invalid headers, image download failures and more.">
+<meta name="keywords" content="shopify csv import errors, options are not unique shopify, validation failed price can't be blank, ignored line did not contain product data, shopify csv illegal quoting, shopify import image failed to download, shopify product csv error">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://rightpdfkit.com/blog/shopify-csv-import-errors">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shopify CSV Import Errors: What They Mean and How to Fix Them">
+<meta property="og:description" content="Fixes for Shopify product CSV import errors: options are not unique, price can&#x27;t be blank, ignored lines, stray quotes, invalid headers, image download failures and more.">
+<meta property="og:url" content="https://rightpdfkit.com/blog/shopify-csv-import-errors">
+<meta property="og:site_name" content="RightPDFKit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shopify CSV Import Errors: What They Mean and How to Fix Them">
+<meta name="twitter:description" content="Fixes for Shopify product CSV import errors: options are not unique, price can&#x27;t be blank, ignored lines, stray quotes, invalid headers, image download failures and more.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Shopify CSV Import Errors: What They Mean and How to Fix Them", "description": "Fixes for Shopify product CSV import errors: options are not unique, price can't be blank, ignored lines, stray quotes, invalid headers, image download failures and more.", "author": {"@type": "Organization", "name": "RightPDFKit"}, "publisher": {"@type": "Organization", "name": "RightPDFKit", "url": "https://rightpdfkit.com"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://rightpdfkit.com/blog/shopify-csv-import-errors"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does options are not unique mean on Shopify?", "acceptedAnswer": {"@type": "Answer", "text": "Two rows for the same product share the same combination of option values, or the product's handle appears again elsewhere in the file. Make each variant's options unique and keep the product's rows together."}}, {"@type": "Question", "name": "Why does Shopify say my line did not contain product data?", "acceptedAnswer": {"@type": "Answer", "text": "The first row for that handle has no Title. Add the product title to its first row."}}, {"@type": "Question", "name": "How do I fix illegal quoting in a Shopify CSV?", "acceptedAnswer": {"@type": "Answer", "text": "Replace curly quotes with straight ones and remove any stray double quote on the line named in the error, then save the file as CSV UTF-8."}}, {"@type": "Question", "name": "Why are my Shopify images not importing?", "acceptedAnswer": {"@type": "Answer", "text": "The image links aren't public, aren't direct links to the image file, have expired or point to images over 25 megapixels. Host images somewhere public or upload them to Shopify Files first."}}, {"@type": "Question", "name": "Do I need to re-import the whole file after fixing errors?", "acceptedAnswer": {"@type": "Answer", "text": "No. Only the failed rows need importing again, though re-importing the whole file with overwrite on is fine if every column is complete."}}]}</script>
+
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0D0D1A;color:#F0EFFF;line-height:1.7}
+a{color:#E8450A;text-decoration:none}a:hover{text-decoration:underline}
+.hdr{background:rgba(13,13,26,.95);border-bottom:1px solid rgba(255,255,255,0.07);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.li{width:28px;height:28px;background:#E8450A;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff}
+.lt{font-size:15px;font-weight:800;color:#F0EFFF}
+.cta-btn{background:#E8450A;color:#fff;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;text-decoration:none}
+.wrap{max-width:740px;margin:0 auto;padding:40px 24px 80px}
+.bc{font-size:12px;color:rgba(240,239,255,0.55);margin-bottom:24px}.bc a{color:rgba(240,239,255,0.55)}
+.meta-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.cat{font-size:11px;font-weight:700;color:#E8450A;text-transform:uppercase;letter-spacing:.08em;background:rgba(232,69,10,.1);border:1px solid rgba(232,69,10,.25);border-radius:20px;padding:3px 10px}
+h1{font-size:28px;font-weight:900;color:#F0EFFF;line-height:1.3;margin-bottom:16px;letter-spacing:-.02em}
+h2{font-size:19px;font-weight:700;color:#F0EFFF;margin:32px 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07)}
+p{color:rgba(240,239,255,0.55);font-size:15px;margin-bottom:16px;line-height:1.85}
+ul,ol{color:rgba(240,239,255,0.55);font-size:15px;margin-bottom:16px;padding-left:22px;line-height:1.85}
+li{margin-bottom:8px}strong{color:#F0EFFF}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+th{text-align:left;padding:10px 12px;color:rgba(240,239,255,0.55);font-weight:700;border-bottom:2px solid rgba(255,255,255,0.07);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.07);color:#F0EFFF}
+tr:hover td{background:rgba(255,255,255,.02)}
+.step-box{background:#13131F;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:20px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start}
+.step-num{width:32px;height:32px;border-radius:8px;background:rgba(232,69,10,.15);border:1px solid rgba(232,69,10,.3);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#E8450A;flex-shrink:0;margin-top:2px}
+.step-content h3{margin:0 0 6px;font-size:15px;color:#F0EFFF}
+.step-content p{margin:0;font-size:14px}
+.cta-box{background:rgba(232,69,10,.07);border:1.5px solid rgba(232,69,10,.25);border-radius:14px;padding:20px 24px;margin:28px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cta-box-btn{background:#E8450A;color:#fff;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.tip-box{background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:rgba(240,239,255,0.55)}
+.tip-box strong{color:#22c55e}
+.warn-box{background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:rgba(240,239,255,0.55)}
+.warn-box strong{color:#fbbf24}
+.form-type-card{background:#13131F;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:18px 20px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+.form-type-icon{font-size:22px;flex-shrink:0}
+.form-type-card h3{font-size:14px;font-weight:700;color:#F0EFFF;margin-bottom:4px}
+.form-type-card p{font-size:13px;color:rgba(240,239,255,0.55);margin:0;line-height:1.6}
+details{margin-bottom:12px;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px 16px}
+details summary{font-weight:700;color:#F0EFFF;font-size:14px;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:10px;color:#E8450A}
+details p{margin:0;color:rgba(240,239,255,0.55);font-size:14px;line-height:1.7}
+.related{margin-top:40px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.07)}
+.related h2{border:none;margin-top:0;font-size:17px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.related-card{background:#13131F;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;text-decoration:none;display:block;transition:border-color .15s}
+.related-card:hover{border-color:rgba(232,69,10,.4)}
+.related-card-title{font-size:13px;font-weight:600;color:#F0EFFF;margin-bottom:4px;line-height:1.4}
+.related-card-meta{font-size:11px;color:rgba(240,239,255,0.55)}
+.ftr{background:#13131F;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;text-align:center;font-size:12px;color:rgba(240,239,255,0.55)}
+@media(max-width:600px){h1{font-size:22px}.wrap{padding:24px 16px 60px}.cta-box{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a href="https://rightpdfkit.com" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+    <div class="li">R</div>
+    <span class="lt">RightPDF<span style="color:#E8450A">Kit</span></span>
+  </a>
+  <a href="https://rightpdfkit.com" class="cta-btn">Try Free →</a>
+</header>
+
+<article class="wrap">
+  <nav class="bc"><a href="https://rightpdfkit.com">Home</a> › <a href="https://rightpdfkit.com/blog/">Blog</a> › Shopify CSV Import Errors</nav>
+  <div class="meta-row"><span class="cat">Shopify</span><span style="font-size:12px;color:rgba(240,239,255,0.55)">⏱ 8 min read</span><span style="font-size:12px;color:rgba(240,239,255,0.55)">📅 December 14, 2026</span></div>
+  <h1>Shopify CSV Import Errors: What They Mean and How to Fix Them</h1>
+  <p>Shopify's product import gives short, technical error messages, often with only a line number. Here's what each common one means and how to fix it in your spreadsheet.</p><p>To catch these before you import, drop your file into the <a href='https://rightpdfkit.com/shopify-csv-checker' style="color:#E8450A">free Shopify CSV checker</a>. It finds most of them, plus problems that don't produce an error at all.</p>
+  <div class="cta-box"><div><strong style="color:#F0EFFF;font-size:14px;display:block;margin-bottom:2px">Check your Shopify CSV before you import</strong><span style="font-size:12px;color:rgba(240,239,255,0.55)">Free · Runs in your browser · Nothing uploaded</span></div><a href="https://rightpdfkit.com/shopify-csv-checker" class="cta-box-btn">Open the checker →</a></div>
+  <h2>Step by step</h2>
+  <ol><li>Read the error email or the message after the import. Note the line numbers.</li><li>Open the CSV in Google Sheets or Excel. Line 1 is the header row, so line 12 is the 11th product row.</li><li>Find the error below and apply the fix.</li><li>Save as CSV UTF-8 and import again. Only the failed rows need re-importing.</li></ol>
+  <h2>Validation failed: options are not unique</h2><p>Two rows for the same product have the same option values, for example two Medium / Black rows, or the same handle appears again further down the file. Give every variant a unique combination of option values, and keep each product's rows together. If the file was sorted by another column, sort it back by handle.</p><h2>Validation failed: price can't be blank</h2><p>A variant row has no price. Every variant needs one. Also check prices are plain numbers like 12.99: currency symbols or commas as decimal points (12,99) aren't accepted.</p><h2>Ignored line because it did not contain product data</h2><p>The row has a handle but no product title. The first row of every product needs a Title. If the row was meant to be an extra variant or image, check that the handle exactly matches the product above it.</p><h2>Ignored line because handle already exists</h2><p>The same handle is used for two different products, or a product's rows are split across the file. Make handles unique and keep each product's rows next to each other.</p><h2>Illegal quoting / Missing or stray quote on line</h2><p>A cell has an extra double quote, or your spreadsheet replaced straight quotes with curly ones. Open the file in a plain text editor, replace curly quotes with straight ones, and remove the stray quote on the named line. Save as UTF-8.</p><h2>Invalid CSV header: missing headers</h2><p>The first row doesn't match Shopify's column names. Copy the header row from a fresh Shopify export, and remove any trailing spaces after the last column name.</p><h2>Inventory quantity can't be blank / is not a number</h2><p>A tracked variant has no stock number, or the number contains text. Enter a whole number, or leave the inventory tracker column blank for products you don't track.</p><h2>Inventory policy is not included in the list</h2><p>The <em>Continue selling when out of stock</em> column (Variant Inventory Policy in older files) must be <strong>deny</strong> or <strong>continue</strong>.</p><h2>Fulfillment service can't be blank</h2><p>Enter <strong>manual</strong> if you ship orders yourself, or the handle of your fulfilment service if you use one.</p><h2>Image errors: failed to download, getaddrinfo, Src cannot be blank</h2><p>"Failed to download" means Shopify couldn't fetch the file at that URL. "getaddrinfo" means the URL is malformed or missing https://. "Src cannot be blank" means the row has image alt text or position but no image URL. Use public, direct links to the image file, not Google Drive or Dropbox share pages. Images over 25 megapixels are rejected as too large.</p><h2>The import succeeded but products look wrong</h2><p>Some problems don't create an error. With overwrite on, blank cells erase existing values, and missing option columns replace your variants with a default one. See <a href='shopify-csv-import-deleted-product-data.html' style="color:#E8450A">why a Shopify CSV import can erase your product data</a>.</p><h2>Catch errors before Shopify does</h2><p>The <a href='https://rightpdfkit.com/shopify-csv-checker' style="color:#E8450A">free Shopify CSV checker</a> checks your file against Shopify's published rules in seconds. It lists every row that would fail with the reason, flags silent problems, and offers a cleaned-up download. It's free and runs in your browser.</p>
+  <h2>Frequently asked questions</h2>
+  <details><summary>What does options are not unique mean on Shopify?</summary><p>Two rows for the same product share the same combination of option values, or the product's handle appears again elsewhere in the file. Make each variant's options unique and keep the product's rows together.</p></details><details><summary>Why does Shopify say my line did not contain product data?</summary><p>The first row for that handle has no Title. Add the product title to its first row.</p></details><details><summary>How do I fix illegal quoting in a Shopify CSV?</summary><p>Replace curly quotes with straight ones and remove any stray double quote on the line named in the error, then save the file as CSV UTF-8.</p></details><details><summary>Why are my Shopify images not importing?</summary><p>The image links aren't public, aren't direct links to the image file, have expired or point to images over 25 megapixels. Host images somewhere public or upload them to Shopify Files first.</p></details><details><summary>Do I need to re-import the whole file after fixing errors?</summary><p>No. Only the failed rows need importing again, though re-importing the whole file with overwrite on is fine if every column is complete.</p></details>
+  <div class="cta-box"><div><strong style="color:#F0EFFF;font-size:14px;display:block;margin-bottom:2px">Check your Shopify CSV before you import</strong><span style="font-size:12px;color:rgba(240,239,255,0.55)">Free · Runs in your browser · Nothing uploaded</span></div><a href="https://rightpdfkit.com/shopify-csv-checker" class="cta-box-btn">Open the checker →</a></div>
+  <p style="font-size:12px;color:rgba(240,239,255,0.45)">Rules summarised from Shopify's help center pages on <a href="https://help.shopify.com/en/manual/products/import-export/using-csv" style="color:#E8450A" rel="noopener">product CSV files</a>, <a href="https://help.shopify.com/en/manual/products/import-export/import-products" style="color:#E8450A" rel="noopener">importing products</a> and <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues" style="color:#E8450A" rel="noopener">common import problems</a>. RightPDFKit isn't affiliated with Shopify.</p>
+  <div class="related"><h2>Related guides</h2><div class="related-grid"><a href="how-to-import-products-to-shopify-csv.html" class="related-card"><div class="related-card-title">How to Import Products to Shopify with a CSV</div><div class="related-card-meta">Shopify · 8 min read</div></a><a href="shopify-csv-import-deleted-product-data.html" class="related-card"><div class="related-card-title">Why a Shopify CSV Import Erased Your Data</div><div class="related-card-meta">Shopify · 6 min read</div></a><a href="how-to-convert-pdf-to-csv-free.html" class="related-card"><div class="related-card-title">Convert a PDF to CSV</div><div class="related-card-meta">Guide · 5 min read</div></a><a href="how-to-convert-pdf-to-excel-free.html" class="related-card"><div class="related-card-title">Convert a PDF to Excel</div><div class="related-card-meta">Guide · 5 min read</div></a></div></div>
+</article>
+<footer class="ftr">
+  <div style="margin-bottom:8px">
+    <a href="https://rightpdfkit.com" style="color:rgba(240,239,255,0.55);margin:0 10px">Home</a>
+    <a href="https://rightpdfkit.com/blog/" style="color:rgba(240,239,255,0.55);margin:0 10px">Blog</a>
+    <a href="https://rightpdfkit.com/privacy" style="color:rgba(240,239,255,0.55);margin:0 10px">Privacy</a>
+  </div>
+  <div>© 2026 RightPDFKit · Your files never leave your device.</div>
+</footer>
+</body>
+</html>

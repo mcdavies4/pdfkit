@@ -198,6 +198,13 @@ details.issue .fix{color:var(--text);margin:6px 0 10px}
       <li>Always import a test with one or two products first. Shopify has no undo for product imports.</li>
     </ol>
 
+    <h2>Guides</h2>
+    <ul>
+      <li><a href="/blog/how-to-import-products-to-shopify-csv">How to import products to Shopify with a CSV (without breaking your store)</a></li>
+      <li><a href="/blog/shopify-csv-import-deleted-product-data">Why a Shopify CSV import erased your product data</a></li>
+      <li><a href="/blog/shopify-csv-import-errors">Shopify CSV import errors: what they mean and how to fix them</a></li>
+    </ul>
+
     <h2>Frequently asked questions</h2>
     <details><summary>Why did my Shopify CSV import delete my product data?</summary><p>With "Overwrite products with matching handles" ticked, any non-required column that's in your file but blank overwrites the existing value with a blank. Columns you leave out of the file are left unchanged. Delete the columns you don't mean to change before importing, or use the "Remove completely empty columns" fix above.</p></details>
     <details><summary>Why were my variants deleted after a CSV import?</summary><p>Variant columns depend on the Option1 name and Option1 value columns. If they're missing, Shopify creates a default variant and deletes the existing ones. Changing option values also recreates variant IDs.</p></details>

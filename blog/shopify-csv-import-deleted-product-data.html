@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why a Shopify CSV Import Erased Your Product Data (and How to Stop It) | RightPDFKit</title>
+<meta name="description" content="Shopify CSV import wiped your tags, vendor, sale prices or variants? Here&#x27;s the overwrite rule behind it, how to recover, and how to check a file before importing.">
+<meta name="keywords" content="shopify csv import overwrite blank, shopify import deleted data, shopify csv import erased tags, shopify import removed variants, overwrite products with matching handles, shopify csv import deleted images">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://rightpdfkit.com/blog/shopify-csv-import-deleted-product-data">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why a Shopify CSV Import Erased Your Product Data (and How to Stop It)">
+<meta property="og:description" content="Shopify CSV import wiped your tags, vendor, sale prices or variants? Here&#x27;s the overwrite rule behind it, how to recover, and how to check a file before importing.">
+<meta property="og:url" content="https://rightpdfkit.com/blog/shopify-csv-import-deleted-product-data">
+<meta property="og:site_name" content="RightPDFKit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why a Shopify CSV Import Erased Your Product Data (and How to Stop It)">
+<meta name="twitter:description" content="Shopify CSV import wiped your tags, vendor, sale prices or variants? Here&#x27;s the overwrite rule behind it, how to recover, and how to check a file before importing.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why a Shopify CSV Import Erased Your Product Data (and How to Stop It)", "description": "Shopify CSV import wiped your tags, vendor, sale prices or variants? Here's the overwrite rule behind it, how to recover, and how to check a file before importing.", "author": {"@type": "Organization", "name": "RightPDFKit"}, "publisher": {"@type": "Organization", "name": "RightPDFKit", "url": "https://rightpdfkit.com"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://rightpdfkit.com/blog/shopify-csv-import-deleted-product-data"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Shopify CSV import overwrite blank cells?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, when Overwrite products with matching handles is ticked. A blank cell in a non-required column replaces the existing value with a blank. Columns that aren't in the file are left unchanged."}}, {"@type": "Question", "name": "How do I update some columns without erasing others?", "acceptedAnswer": {"@type": "Answer", "text": "Delete the columns you aren't changing before importing. Keep the handle and title, plus the option columns if you're changing variant data."}}, {"@type": "Question", "name": "Why did my variants get deleted after importing?", "acceptedAnswer": {"@type": "Answer", "text": "Your file probably had variant columns such as SKU or price but no Option1 name and Option1 value columns. Shopify then creates a default variant and deletes the existing ones."}}, {"@type": "Question", "name": "Can I undo a Shopify product import?", "acceptedAnswer": {"@type": "Answer", "text": "No. Re-import your pre-import export for the affected products, or fix them manually."}}, {"@type": "Question", "name": "Can I check what an import will change before running it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. RightPDFKit's free Shopify CSV checker compares your file with your store export and lists each value that would be erased."}}]}</script>
+
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0D0D1A;color:#F0EFFF;line-height:1.7}
+a{color:#E8450A;text-decoration:none}a:hover{text-decoration:underline}
+.hdr{background:rgba(13,13,26,.95);border-bottom:1px solid rgba(255,255,255,0.07);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.li{width:28px;height:28px;background:#E8450A;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff}
+.lt{font-size:15px;font-weight:800;color:#F0EFFF}
+.cta-btn{background:#E8450A;color:#fff;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;text-decoration:none}
+.wrap{max-width:740px;margin:0 auto;padding:40px 24px 80px}
+.bc{font-size:12px;color:rgba(240,239,255,0.55);margin-bottom:24px}.bc a{color:rgba(240,239,255,0.55)}
+.meta-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.cat{font-size:11px;font-weight:700;color:#E8450A;text-transform:uppercase;letter-spacing:.08em;background:rgba(232,69,10,.1);border:1px solid rgba(232,69,10,.25);border-radius:20px;padding:3px 10px}
+h1{font-size:28px;font-weight:900;color:#F0EFFF;line-height:1.3;margin-bottom:16px;letter-spacing:-.02em}
+h2{font-size:19px;font-weight:700;color:#F0EFFF;margin:32px 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07)}
+p{color:rgba(240,239,255,0.55);font-size:15px;margin-bottom:16px;line-height:1.85}
+ul,ol{color:rgba(240,239,255,0.55);font-size:15px;margin-bottom:16px;padding-left:22px;line-height:1.85}
+li{margin-bottom:8px}strong{color:#F0EFFF}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:20px 0}
+th{text-align:left;padding:10px 12px;color:rgba(240,239,255,0.55);font-weight:700;border-bottom:2px solid rgba(255,255,255,0.07);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.07);color:#F0EFFF}
+tr:hover td{background:rgba(255,255,255,.02)}
+.step-box{background:#13131F;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:20px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start}
+.step-num{width:32px;height:32px;border-radius:8px;background:rgba(232,69,10,.15);border:1px solid rgba(232,69,10,.3);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#E8450A;flex-shrink:0;margin-top:2px}
+.step-content h3{margin:0 0 6px;font-size:15px;color:#F0EFFF}
+.step-content p{margin:0;font-size:14px}
+.cta-box{background:rgba(232,69,10,.07);border:1.5px solid rgba(232,69,10,.25);border-radius:14px;padding:20px 24px;margin:28px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cta-box-btn{background:#E8450A;color:#fff;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.tip-box{background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:rgba(240,239,255,0.55)}
+.tip-box strong{color:#22c55e}
+.warn-box{background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:rgba(240,239,255,0.55)}
+.warn-box strong{color:#fbbf24}
+.form-type-card{background:#13131F;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:18px 20px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+.form-type-icon{font-size:22px;flex-shrink:0}
+.form-type-card h3{font-size:14px;font-weight:700;color:#F0EFFF;margin-bottom:4px}
+.form-type-card p{font-size:13px;color:rgba(240,239,255,0.55);margin:0;line-height:1.6}
+details{margin-bottom:12px;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px 16px}
+details summary{font-weight:700;color:#F0EFFF;font-size:14px;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:10px;color:#E8450A}
+details p{margin:0;color:rgba(240,239,255,0.55);font-size:14px;line-height:1.7}
+.related{margin-top:40px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.07)}
+.related h2{border:none;margin-top:0;font-size:17px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.related-card{background:#13131F;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;text-decoration:none;display:block;transition:border-color .15s}
+.related-card:hover{border-color:rgba(232,69,10,.4)}
+.related-card-title{font-size:13px;font-weight:600;color:#F0EFFF;margin-bottom:4px;line-height:1.4}
+.related-card-meta{font-size:11px;color:rgba(240,239,255,0.55)}
+.ftr{background:#13131F;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;text-align:center;font-size:12px;color:rgba(240,239,255,0.55)}
+@media(max-width:600px){h1{font-size:22px}.wrap{padding:24px 16px 60px}.cta-box{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a href="https://rightpdfkit.com" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+    <div class="li">R</div>
+    <span class="lt">RightPDF<span style="color:#E8450A">Kit</span></span>
+  </a>
+  <a href="https://rightpdfkit.com" class="cta-btn">Try Free →</a>
+</header>
+
+<article class="wrap">
+  <nav class="bc"><a href="https://rightpdfkit.com">Home</a> › <a href="https://rightpdfkit.com/blog/">Blog</a> › Why a Shopify CSV Import Erased Your Product Data</nav>
+  <div class="meta-row"><span class="cat">Shopify</span><span style="font-size:12px;color:rgba(240,239,255,0.55)">⏱ 6 min read</span><span style="font-size:12px;color:rgba(240,239,255,0.55)">📅 December 14, 2026</span></div>
+  <h1>Why a Shopify CSV Import Erased Your Product Data (and How to Stop It)</h1>
+  <p>You imported a supplier file or an edited export, Shopify said the import was successful, and then you noticed products with no vendor, missing tags, no sale price, or variants that have disappeared. Nothing went wrong with Shopify. It did exactly what the file told it to do.</p><p>Here's the rule that causes it, the other quiet ways an import changes products, and how to avoid it next time.</p>
+  <div class="cta-box"><div><strong style="color:#F0EFFF;font-size:14px;display:block;margin-bottom:2px">Check your Shopify CSV before you import</strong><span style="font-size:12px;color:rgba(240,239,255,0.55)">Free · Runs in your browser · Nothing uploaded</span></div><a href="https://rightpdfkit.com/shopify-csv-checker" class="cta-box-btn">Open the checker →</a></div>
+  <h2>Step by step</h2>
+  <ol><li>Export your current products before any import (Products → Export → All products). This is your only way back.</li><li>Delete every column you aren't deliberately changing. Columns that aren't in the file are left alone.</li><li>In the columns you keep, make sure no cell is blank unless you want that value removed.</li><li>Keep the option columns if the file has any variant columns, such as SKU, price or weight.</li><li>Drop the file and your export into the <a href='https://rightpdfkit.com/shopify-csv-checker' style="color:#E8450A">free Shopify CSV checker</a>. It lists each value the import would erase.</li><li>Import a test with one or two products, check them, then import the rest.</li></ol>
+  <h2>The rule: blank means delete</h2><p>When you tick <strong>Overwrite products with matching handles</strong>, Shopify replaces existing values with the values in your CSV. Shopify's help center says that if a non-required column in the file is blank, the matching value in your product list is overwritten as blank. Its example: if your Vendor is <em>John's Apparel</em> and the Vendor column in the file is empty, the vendor is erased. If the column isn't in the file at all, the existing value stays. So the problem is never the column you forgot. It's the column that's there but empty.</p><h2>Why supplier files trigger it</h2><p>Supplier and marketplace files usually include every column in Shopify's template, even the ones they don't fill. A file with empty Tags, Vendor, Compare-at price, Cost per item or SEO columns will strip those values from every product it matches. Tags often drive automated collections, so products can also drop out of collections without you noticing.</p><h2>Variants that disappear</h2><p>Variant columns such as SKU, price and weight depend on <em>Option1 name</em> and <em>Option1 value</em>. If your file has variant columns but no option columns, Shopify creates one default variant and deletes the variants each product already has. Changing an option value, such as renaming <em>Small</em> to <em>S</em>, also deletes the old variant and creates a new one with a new ID. That can break apps, reviews and ad links tied to the old variant.</p><h2>Other changes that don't raise an error</h2><ul><li>A blank image column on a product that has images can leave it without them.</li><li>Setting Status to draft or Published to false hides live products.</li><li>Stock numbers in an old supplier file overwrite sales made since.</li><li>Weights typed in kilograms go into a grams column, so 0.5 means half a gram and shipping rates come out wrong.</li><li>Excel shortens long barcodes to 5.01E+12, and the real number is lost.</li></ul><h2>How to recover</h2><p>Shopify can't roll back an import. If you exported before importing, re-import the original columns for the affected products with overwrite ticked. If you didn't, check whether a backup app, your supplier's previous file or Google Merchant Center has the old values. Then fix the products one by one in the admin.</p><h2>Check the file before you import it</h2><p>The <a href='https://rightpdfkit.com/shopify-csv-checker' style="color:#E8450A">free Shopify CSV checker</a> simulates the overwrite. Add the file you plan to import and your current export, and it lists every value that would be erased, every product whose variants would be recreated, and every live product that would be hidden. Its <em>Download fixed CSV</em> option can remove fully empty columns and fill blanks from your export, so blanks can't overwrite anything. It runs in your browser and nothing is uploaded.</p>
+  <h2>Frequently asked questions</h2>
+  <details><summary>Does Shopify CSV import overwrite blank cells?</summary><p>Yes, when Overwrite products with matching handles is ticked. A blank cell in a non-required column replaces the existing value with a blank. Columns that aren't in the file are left unchanged.</p></details><details><summary>How do I update some columns without erasing others?</summary><p>Delete the columns you aren't changing before importing. Keep the handle and title, plus the option columns if you're changing variant data.</p></details><details><summary>Why did my variants get deleted after importing?</summary><p>Your file probably had variant columns such as SKU or price but no Option1 name and Option1 value columns. Shopify then creates a default variant and deletes the existing ones.</p></details><details><summary>Can I undo a Shopify product import?</summary><p>No. Re-import your pre-import export for the affected products, or fix them manually.</p></details><details><summary>Can I check what an import will change before running it?</summary><p>Yes. RightPDFKit's free Shopify CSV checker compares your file with your store export and lists each value that would be erased.</p></details>
+  <div class="cta-box"><div><strong style="color:#F0EFFF;font-size:14px;display:block;margin-bottom:2px">Check your Shopify CSV before you import</strong><span style="font-size:12px;color:rgba(240,239,255,0.55)">Free · Runs in your browser · Nothing uploaded</span></div><a href="https://rightpdfkit.com/shopify-csv-checker" class="cta-box-btn">Open the checker →</a></div>
+  <p style="font-size:12px;color:rgba(240,239,255,0.45)">Rules summarised from Shopify's help center pages on <a href="https://help.shopify.com/en/manual/products/import-export/using-csv" style="color:#E8450A" rel="noopener">product CSV files</a>, <a href="https://help.shopify.com/en/manual/products/import-export/import-products" style="color:#E8450A" rel="noopener">importing products</a> and <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues" style="color:#E8450A" rel="noopener">common import problems</a>. RightPDFKit isn't affiliated with Shopify.</p>
+  <div class="related"><h2>Related guides</h2><div class="related-grid"><a href="how-to-import-products-to-shopify-csv.html" class="related-card"><div class="related-card-title">How to Import Products to Shopify with a CSV</div><div class="related-card-meta">Shopify · 8 min read</div></a><a href="shopify-csv-import-errors.html" class="related-card"><div class="related-card-title">Shopify CSV Import Errors and Fixes</div><div class="related-card-meta">Shopify · 8 min read</div></a><a href="how-to-convert-pdf-to-excel-free.html" class="related-card"><div class="related-card-title">Convert a Supplier PDF to Excel</div><div class="related-card-meta">Guide · 5 min read</div></a><a href="why-you-shouldnt-upload-pdfs-online.html" class="related-card"><div class="related-card-title">Why You Shouldn't Upload Files Online</div><div class="related-card-meta">Privacy · 7 min read</div></a></div></div>
+</article>
+<footer class="ftr">
+  <div style="margin-bottom:8px">
+    <a href="https://rightpdfkit.com" style="color:rgba(240,239,255,0.55);margin:0 10px">Home</a>
+    <a href="https://rightpdfkit.com/blog/" style="color:rgba(240,239,255,0.55);margin:0 10px">Blog</a>
+    <a href="https://rightpdfkit.com/privacy" style="color:rgba(240,239,255,0.55);margin:0 10px">Privacy</a>
+  </div>
+  <div>© 2026 RightPDFKit · Your files never leave your device.</div>
+</footer>
+</body>
+</html>
